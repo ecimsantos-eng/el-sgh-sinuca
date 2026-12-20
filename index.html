@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EL SGH"><meta name="theme-color" content="#070d1f"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>EL SGH Sinuca</title>
 <meta name="claude:search" content="Jogo de sinuca 8 ball pool para celular em modo paisagem, com mesa de pano azul e bordas vermelhas. Jogue contra o computador, no mesmo aparelho ou online com um amigo, girando a mira com o dedo e controlando força e efeito. Também chamado de bilhar ou sinuca brasileira.">
 <style>
@@ -140,7 +140,7 @@ h1{margin:0;font-size:clamp(40px,12vw,64px);font-style:italic;font-weight:900;le
 <div id="top"><div class="pl" id="p1"><div class="av" id="a1"></div><div class="pi"><b id="n1"></b><small id="l1"></small><div class="tr" id="t1"></div></div></div><div id="tm"></div><div class="pl" id="p2"><div class="av" id="a2"></div><div class="pi"><b id="n2"></b><small id="l2"></small><div class="tr" id="t2"></div></div></div></div>
 <div id="pwr"><div id="pmk"></div></div>
 <canvas id="mesa"></canvas>
-<div id="dir"><div id="spin"><div id="sd"></div></div><button class="bt" onclick="mirar()">🎯</button><button class="bt" id="bs" onclick="som()">🔊</button><button class="bt" onclick="pedeNova()">↻</button><button class="bt" onclick="sairJogo()">☰</button></div>
+<div id="dir"><div id="spin"><div id="sd"></div></div><button class="bt" onclick="mirar()">🎯</button><button class="bt" id="bs" onclick="som()">🔊</button><button class="bt" onclick="pedeNova()">↻</button><button class="bt" id="bv" onclick="voz()">🎧</button><button class="bt" onclick="sairJogo()">☰</button></div>
 <div id="msg"></div>
 </div>
 <script>
@@ -155,7 +155,9 @@ var gr=n=>n>=1&&n<=7?'lisas':n>=9?'listradas':null;
 var rest=g=>bolas.filter(q=>!q.dentro&&q.n>0&&q.n!==8&&gr(q.n)===g).length;
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function aviso(t,ms){if(!jogoOn)return toast(t);var e=$('msg');e.textContent=t;e.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('on'),ms||2600)}
-function falar(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function vozFem(){var l=[];try{l=speechSynthesis.getVoices()||[]}catch(e){}var pt=l.filter(function(v){return /^pt/i.test(v.lang)});var br=pt.filter(function(v){return /pt[-_]BR/i.test(v.lang)});var L=br.length?br:pt;var f=/luciana|francisca|vit[oó]ria|fernanda|joana|maria|google portugu|female|feminina|helena|camila|thalita/i;return L.filter(function(v){return f.test(v.name)})[0]||L[0]||null}
+try{speechSynthesis.onvoiceschanged=function(){}}catch(e){}
+function falar(t){if(typeof mudo!=='undefined'&&mudo)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';var v=vozFem();if(v){u.voice=v;u.lang=v.lang}u.pitch=1.25;u.rate=1;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
 document.addEventListener('pointerdown',audio);
 function snd(f,v,d){if(mudo||!AC||v<=.02)return;try{var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=f<200?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(Math.min(.5,v),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -286,18 +288,20 @@ else if(!P.correio.some(m=>m.id===id)&&P.correio.length<50){P.correio.push({id:i
 else if(d.k==='ok'&&P.pend.some(a=>a.id===id)){P.pend=P.pend.filter(a=>a.id!==id);P.saida=P.saida.filter(x=>!(x.id===id&&x.k==='req'));if(!P.amigos.some(a=>a.id===id))P.amigos.push({id:id,nome:nome});toast(nome+' aceitou seu pedido!')}
 else if(d.k==='no'&&P.pend.some(a=>a.id===id)){P.pend=P.pend.filter(a=>a.id!==id);P.saida=P.saida.filter(x=>!(x.id===id&&x.k==='req'));toast(nome+' recusou o pedido')}
 guarda();badge();if($('amg').classList.contains('on'))amigosUI();setTimeout(entrega,500)}
-async function addAmigo(){var id=$('ida').value.trim();if(!/^\d{6}$/.test(id))return toast('O ID tem 6 números');if(id===P.id)return toast('Esse é o seu próprio ID');if(P.amigos.some(a=>a.id===id))return toast('Já está na lista');var db=await dbRapido();if(!db){if(P.pend.some(a=>a.id===id))return toast('Pedido já enviado');if(P.correio.some(m=>m.id===id))return respondePedido(id,1);P.pend.push({id:id,nome:'Amigo '+id});P.saida.push({id:id,k:'req'});guarda();$('ida').value='';amigosUI();toast('Pedido enviado!');entrega();return}try{var s=await db.doc('jogadores/'+id).get();if(!s.exists)return toast('ID não encontrado');P.amigos.push({id:id,nome:String((s.data()||{}).nome||id).slice(0,14)});guarda();$('ida').value='';amigosUI()}catch(e){toast('Não foi possível buscar agora')}}
+async function addAmigo(){var id=$('ida').value.trim();if(!/^\d{6}$/.test(id))return toast('O ID tem 6 números');if(id===P.id)return toast('Esse é o seu próprio ID');if(P.amigos.some(a=>a.id===id))return toast('Já está na lista');if(P.pend.some(a=>a.id===id))return toast('Pedido já enviado');if(P.correio.some(m=>m.id===id))return respondePedido(id,1);
+var db=await dbRapido(),nm='Amigo '+id;if(db){try{var s=await db.doc('jogadores/'+id).get();if(!s.exists)return toast('ID não encontrado');nm=String((s.data()||{}).nome||nm).slice(0,14)}catch(e){return toast('Não foi possível buscar agora')}}
+P.pend.push({id:id,nome:nm});P.saida.push({id:id,k:'req'});guarda();$('ida').value='';amigosUI();toast('Pedido enviado!');entrega()}
 /* modos */
 function jogarIA(){ia=true;on=false;ir('jogo');iniciar()}
 function jogarLocal(){ia=false;on=false;ir('jogo');iniciar()}
-function sairJogo(){ia=false;if(sala){try{sala.leave()}catch(e){}}sala=null;on=false;meu=0;esp=false;opp=null;movendo=false;ir('menu');mostraEst()}
+function sairJogo(){vzFim();ia=false;if(sala){try{sala.leave()}catch(e){}}sala=null;on=false;meu=0;esp=false;opp=null;movendo=false;ir('menu');mostraEst()}
 var pjsP=null,pjsAd=null,peerIni=0,peerTent=0,pjsInfo='Conectando…',stT=0,pjsSendFail=null,chain=0;
 var RELAY='https://ntfy.sh/elsgh-fr-v1-',relayT=0,relInfo='verificando…',relBusy=0;
 function relaySend(id,msg){try{return fetch(RELAY+id,{method:'POST',body:JSON.stringify(msg)}).then(function(r){relInfo=r.ok?'ok':'serviço com erro '+r.status;return r.ok},function(){relInfo='sem internet ou serviço indisponível';return false})}catch(e){relInfo='navegador sem suporte';return Promise.resolve(false)}}
 function polla(){if(relBusy||!P||!P.id||!relayT)return;relBusy=1;var k='elsgh_since_'+P.id,since='12h';try{since=localStorage.getItem(k)||'12h'}catch(e){}
 fetch(RELAY+P.id+'/json?poll=1&since='+encodeURIComponent(since)).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(t){relInfo='ok';var last=since;t.split('\n').forEach(function(l){l=l.trim();if(!l)return;try{var m=JSON.parse(l);if(m.event==='message'&&m.id){last=m.id;var d=JSON.parse(m.message);if(d&&d.t==='fr')relayIn(d)}}catch(e){}});try{localStorage.setItem(k,last)}catch(e){}relBusy=0},function(x){relInfo=typeof x==='number'?'serviço ocupado ('+x+'), tentando de novo':'sem internet ou serviço indisponível';relBusy=0})}
 function relayIn(d){var id=String(d.id||'');if(!/^\d{6}$/.test(id)||!P||id===P.id)return;mailProc(id,d)}
-function iniciaRelay(){if(relayT||!P||!P.id)return;var go=function(){if(relayT)return;relayT=setInterval(function(){polla();entrega()},20000);polla();entrega()};if(!TEMDB())return go();dbRapido().then(function(d){if(!d)go()})}
+function iniciaRelay(){if(relayT||!P||!P.id)return;var go=function(){if(relayT)return;relayT=setInterval(function(){polla();entrega()},20000);polla();entrega()};go()}
 function pjsLoad(){return new Promise(function(ok){if(window.Peer)return ok(true);var u=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'],i=0;(function t(){if(window.Peer)return ok(true);if(i>=u.length){pjsInfo='Não carregou a conexão online. Confira a internet do celular.';return ok(false)}var sc=document.createElement('script');sc.src=u[i++];sc.onload=function(){window.Peer?ok(true):t()};sc.onerror=t;document.head.appendChild(sc)})()})}
 function pjsPeer(){if(pjsP)return pjsP;pjsP=new Promise(function(ok){
  if(!P||!P.id)return ok(null);
@@ -312,7 +316,7 @@ function pjsPeer(){if(pjsP)return pjsP;pjsP=new Promise(function(ok){
   if(sala){try{c.close()}catch(e){}return}
   var ad=pjsAdapter(c);pjsAd=ad;toast('Um amigo chamou você para jogar');abreSala(ad);ad.recv(d)})});
  pr.on('error',function(e){var ty=e&&e.type||'';if(ty==='peer-unavailable'){pjsInfo='Amigo não está online agora (ou usa uma versão antiga do jogo)';if(pjsSendFail)pjsSendFail(String(e&&e.message||''));if(pjsAd)pjsAd.retry()}else if(ty==='unavailable-id')pjsInfo='Seu ID ainda está em uso. Feche o jogo em outras abas e aguarde alguns segundos.';else pjsInfo='Erro de conexão: '+(ty||e);if(!done){done=1;clearTimeout(t);ok(null)}});
- pr.on('disconnected',function(){pjsInfo='Reconectando…';try{pr.reconnect()}catch(x){}})})});
+ pr.on('call',function(c){if(!sala){try{c.close()}catch(e){}return}vzPend=c;toast('Seu amigo ligou o fone. Toque em 🎧 para falar');var b=$('bv');if(b)b.style.background='#1c7a2e'});pr.on('disconnected',function(){pjsInfo='Reconectando…';try{pr.reconnect()}catch(x){}})})});
 pjsP.then(function(p){if(!p)pjsP=null});return pjsP}
 function pjsAdapter(c){var ad={conn:null,H:{},PH:[],mine:{},theirs:null,dead:0,out:null,
  fire:function(j){ad.PH.forEach(function(f){try{f(j)}catch(e){}})},
@@ -331,7 +335,7 @@ function pjsAdapter(c){var ad={conn:null,H:{},PH:[],mine:{},theirs:null,dead:0,o
  leave:function(){ad.dead=1;clearTimeout(ad.rt);try{if(ad.conn)ad.conn.close()}catch(e){}if(pjsAd===ad)pjsAd=null},
  retry:function(){if(ad.dead||!ad.out)return;clearTimeout(ad.rt);ad.rt=setTimeout(function(){if(ad.dead||ad.theirs)return;pjsPeer().then(function(p){if(p&&!ad.dead&&!ad.theirs)ad.attach(p.connect('elsgh-'+ad.out,{reliable:true}))})},3000)}};
  if(c)ad.attach(c);return ad}
-function iniciaPeer(){if(peerIni||!P||!P.id)return;peerIni=1;var go=function(){pjsPeer().then(function(p){if(p){entrega();if(!entT)entT=setInterval(entrega,10000)}else if(peerTent++<30){peerIni=0;setTimeout(iniciaPeer,10000)}})};if(!TEMDB())return go();dbRapido().then(function(d){if(!d)go()})}
+function iniciaPeer(){if(peerIni||!P||!P.id)return;peerIni=1;var go=function(){pjsPeer().then(function(p){if(p){entrega();if(!entT)entT=setInterval(entrega,10000)}else if(peerTent++<30){peerIni=0;setTimeout(iniciaPeer,10000)}})};go()}
 async function entrarOnline(a){toast('Conectando…');var r=null;try{r=window.claude&&await claude.use('room');if(r&&a){var x=[P.id,a.id].sort();r=await r.join('m-'+x[0]+'-'+x[1])}}catch(e){r=null}
 if(!r&&a){var p=await pjsPeer();if(p){r=pjsAdapter(null);r.out=a.id;pjsAd=r;r.attach(p.connect('elsgh-'+a.id,{reliable:true}))}}
 if(!r)return toast('Online indisponível. Confira a internet e tente de novo.');
@@ -354,7 +358,7 @@ function tray(i){var g=grupos[i];if(!g)return'';var h='';(g==='lisas'?[1,2,3,4,5
 function hud(){if(!P)return;for(var i=1;i<=2;i++){var f=inf(i);$('n'+i).textContent=f.nome;$('a'+i).textContent=f.nome.slice(0,1).toUpperCase();$('a'+i).style.background=f.cor;$('l'+i).textContent='Nv '+f.nv+'  🪙 '+f.m+(grupos[i]?'':' · aberta');$('p'+i).classList.toggle('vez',vez===i&&!fim);var t=tray(i);if(t!==trs[i-1]){trs[i-1]=t;$('t'+i).innerHTML=t}}}
 /* partida */
 function novaPartida(){bolas=[{n:0,x:W*.27,y:H/2,vx:0,vy:0,sx:0,sy:0,dentro:0}];var o=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15],k=0,d=R*2+.4;for(var c=0;c<5;c++)for(var l=0;l<=c;l++)bolas.push({n:o[k++],x:W*.68+c*d*.87,y:H/2+(l-c/2)*d,vx:0,vy:0,sx:0,sy:0,dentro:0});
-vez=1;grupos={1:null,2:null};movendo=fim=mao=false;prim=null;pk=[];jog=0;aplic=-1;gan=0;ang=0;pot=0;chave='';trs=['',''];setPot(0);hud()}
+vez=1;grupos={1:null,2:null};movendo=fim=mao=false;prim=null;pk=[];jog=0;aplic=-1;gan=0;ang=0;pot=0;chave='';trs=['',''];setPot(0);hud();falar('O jogo começou!')}
 function minhaVez(){return !movendo&&!fim&&!lunge&&!bolas[0].dentro&&!(ia&&vez===2)&&!(on&&(vez!==meu||esp))}
 function bate(a,f,sx,sy){var b=bolas[0];b.vx=Math.cos(a)*f;b.vy=Math.sin(a)*f;b.dx=Math.cos(a);b.dy=Math.sin(a);b.v0=f;b.sx=sx;b.sy=sy;jog++;movendo=true;tmov=Date.now();pk=[];prim=null;mao=false;snd(600,.5,.08);snd(1500,.3,.04)}
 function disparar(){if(!minhaVez()||pot<6)return setPot(0);var f=2+pot/100*26,a=ang,sx=spin.x,sy=spin.y;lunge=Date.now();lungeP=pot*.9;setTimeout(()=>{lunge=0;if(sala)sala.emit('tiro',{a:a,f:f,sx:sx,sy:sy});bate(a,f,sx,sy);setPot(0)},95)}
@@ -378,7 +382,7 @@ if(br.dentro){f=1;m='Falta: branca na caçapa. '}
 if(prim===null){f=1;m+='Falta: não tocou em nenhuma bola. '}else if(g){if(rest(g)===0?prim!==8:(prim===8||gr(prim)!==g)){f=1;m+='Falta: bola errada. '}}else if(prim===8){f=1;m+='Falta: bola 8 primeiro. '}
 var fez=pk.filter(n=>n>0&&n!==8);
 if(!g&&fez.length&&!f){grupos[vez]=g=gr(fez[0]);grupos[o]=g==='lisas'?'listradas':'lisas'}
-if(pk.indexOf(8)>=0){var vence=g&&rest(g)===0&&!f;fim=true;gan=vence?vez:o;aviso(nm(gan)+' venceu a partida!',9000);if(!ia||gan===1)falar('Parabéns, '+nm(gan));hud();return}
+if(pk.indexOf(8)>=0){var vence=g&&rest(g)===0&&!f;fim=true;gan=vence?vez:o;aviso(nm(gan)+' venceu a partida!',9000);if(!ia||gan===1)falar('Parabéns, '+nm(gan)+'! Você venceu a partida!');hud();return}
 var cont=!f&&g&&fez.some(n=>gr(n)===g);
 if(br.dentro){br.dentro=0;br.x=W*.27;br.y=H/2;br.vx=br.vy=br.sx=br.sy=0}
 if(f||!cont)vez=o;mao=!!f&&!(ia&&vez===2);
@@ -450,6 +454,25 @@ var sp=$('spin'),sd=0,ps=e=>{var r=sp.getBoundingClientRect(),cxs=r.left+r.width
 sp.addEventListener('pointerdown',e=>{sd=1;sp.setPointerCapture(e.pointerId);ps(e)});sp.addEventListener('pointermove',e=>{if(sd)ps(e)});sp.addEventListener('pointerup',()=>sd=0);
 requestAnimationFrame(loop)}
 ajusta();novaPartida();spin={x:0,y:0};$('sd').style.left=$('sd').style.top='21px'}
+
+/* voz (fone) entre os dois jogadores */
+var vzMic=null,vzCall=null,vzPend=null,vzAud=null,vzMudo=0;
+function vzFim(){try{if(vzCall)vzCall.close()}catch(e){}try{if(vzPend)vzPend.close()}catch(e){}if(vzMic)vzMic.getTracks().forEach(function(t){t.stop()});if(vzAud){vzAud.srcObject=null}vzMic=vzCall=vzPend=null;vzMudo=0;var b=$('bv');if(b){b.style.background='';b.textContent='🎧'}}
+function vzLiga(c){vzCall=c;c.on('stream',function(st){if(!vzAud){vzAud=new Audio();vzAud.autoplay=true;vzAud.playsInline=true}vzAud.srcObject=st;var pl=vzAud.play();if(pl&&pl.catch)pl.catch(function(){toast('Toque em 🎧 para ouvir o amigo')});toast('Voz conectada')});c.on('close',function(){if(vzCall===c){vzCall=null;toast('Voz encerrada')}});c.on('error',function(){})}
+async function voz(){
+ if(!sala||!on){toast('O fone funciona no jogo online 1 contra 1');return}
+ if(vzMic&&vzCall){vzMudo=!vzMudo;vzMic.getTracks().forEach(function(t){t.enabled=!vzMudo});$('bv').textContent=vzMudo?'🔇':'🎧';toast(vzMudo?'Microfone desligado':'Microfone ligado');if(vzAud&&vzAud.paused)vzAud.play().catch(function(){});return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não deixa usar o microfone');return}
+ try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('Permita o microfone para usar o fone');return}
+ var p=await pjsPeer();if(!p){toast('Conexão indisponível');vzFim();return}
+ if(vzPend){var c=vzPend;vzPend=null;c.answer(vzMic);vzLiga(c)}
+ else{var oid=pjsAd&&pjsAd.conn&&pjsAd.conn.peer;if(!oid){toast('Espere o amigo entrar na sala');vzFim();return}vzLiga(p.call(oid,vzMic));toast('Chamando o amigo…')}
+ $('bv').style.background='#1c7a2e'}
+/* ícone e manifesto do app (Adicionar à Tela de Início) */
+(function(){try{var c=document.createElement('canvas');c.width=c.height=180;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,180);gr.addColorStop(0,'#183a8c');gr.addColorStop(1,'#070d1f');g.fillStyle=gr;g.fillRect(0,0,180,180);g.fillStyle='#f2b91c';g.beginPath();g.arc(90,78,42,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(90,78,17,0,7);g.fill();g.fillStyle='#201500';g.font='900 26px system-ui,sans-serif';g.textAlign='center';g.fillText('8',90,87);g.fillStyle='#ffd45a';g.font='900 28px system-ui,sans-serif';g.fillText('EL SGH',90,155);
+var u=c.toDataURL('image/png'),l=document.createElement('link');l.rel='apple-touch-icon';l.href=u;document.head.appendChild(l);
+var m={name:'EL SGH Sinuca',short_name:'EL SGH',start_url:location.href.split('#')[0],display:'fullscreen',orientation:'landscape',background_color:'#070d1f',theme_color:'#070d1f',icons:[{src:u,sizes:'180x180',type:'image/png'}]};
+var k=document.createElement('link');k.rel='manifest';k.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(k)}catch(e){}})();
 
 addEventListener('load',autoLogin);
 </script>
