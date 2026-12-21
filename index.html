@@ -953,7 +953,7 @@ async function voz(){
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não deixa usar o microfone');return}
   var au2=vzAudio();try{au2.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var pp=au2.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}
-  if(!vzLive()){try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){vzMic=null;toast(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho':'Permita o microfone nas configurações do navegador para usar o fone');return}}
+  if(!vzLive()){try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){vzMic=null;toast(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho':e&&e.name==='NotReadableError'?'O microfone está em uso. Feche ligações ou gravação de tela e tente de novo':'Microfone bloqueado. No iPhone: Ajustes > Apps > Safari > Microfone > Permitir. Depois feche e abra o jogo');return}}
   vzMudo=0;vzMic.getTracks().forEach(function(t){t.enabled=true});
   var p=await pjsPeer();if(!p){toast('Conexão indisponível');vzSolta();return}
   if(!sala||!on){vzFim();return}
@@ -1148,7 +1148,11 @@ var T=$('tecl');['mousedown','touchstart'].forEach(function(n){T.addEventListene
 function achaBt(x,y){var bs=T.querySelectorAll('button'),best=null,bd=1e9,i,r,dx,dy,d;for(i=0;i<bs.length;i++){r=bs[i].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return bs[i];dx=x<r.left?r.left-x:(x>r.right?x-r.right:0);dy=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=bs[i]}}return bd<=10?best:null}
 T.addEventListener('pointerdown',function(e){var b=achaBt(e.clientX,e.clientY);if(!b)return;e.preventDefault();var k=b.dataset.k;tecla(k);clearInterval(TC.rep);clearTimeout(TC.rep2);if(k==='<'){TC.rep2=setTimeout(function(){TC.rep=setInterval(apaga,70)},420)}});
 ['pointerup','pointercancel','pointerleave'].forEach(function(n){T.addEventListener(n,function(){clearInterval(TC.rep);clearTimeout(TC.rep2)})});
-function muda(){marca();if(!pt()){esconde()}}
+function some(){var i=TC.inp;return !i||!i.isConnected||!i.getClientRects().length||getComputedStyle(i).visibility==='hidden'||document.activeElement!==i}
+function fecha(){var i=TC.inp;esconde();if(i)try{i.blur()}catch(x){}}
+setInterval(function(){if(document.body.classList.contains('tclOn')&&some())fecha()},300);
+document.addEventListener('pointerdown',function(e){if(document.body.classList.contains('tclOn')&&!T.contains(e.target)&&!el(e.target))fecha()},true);
+function muda(){marca();if(!pt()){fecha()}}
 addEventListener('orientationchange',function(){setTimeout(muda,250)});addEventListener('resize',function(){clearTimeout(muda.t);muda.t=setTimeout(muda,250)});
 })();
 </script>
