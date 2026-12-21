@@ -274,7 +274,7 @@ var t0=Date.now(),iv=setInterval(function(){var b=document.getElementById('spb')
 <button class="card cg" onclick="abreAmigos()">Jogar<b>1 contra 1</b><small>online com um amigo</small></button>
 <button class="card cp" onclick="jogarIA()">Jogar<b>Contra o PC</b><small>1 jogador</small></button>
 <button class="card cb" onclick="jogarLocal()">Jogar<b>Local</b><small>mesmo aparelho</small></button>
-<button class="card cy" onclick="loja()">Loja<b>Tacos</b><small>tacos e efeitos</small></button>
+<button class="card cy" onclick="abreAmigos();partidaRapida()">Partida<b>Rápida</b><small>adversário aleatório</small></button>
 </div>
 <div class="bot"><button class="sq" onclick="abreAmigos()">👥</button><button class="sq" style="width:auto;padding:0 12px" onclick="abreRank()">🏆 Ranking</button><button class="sq" style="width:auto;padding:0 12px" onclick="abreRoleta()">🎡 Roleta<i class="bdg" id="brl"></i></button><button class="sq" onclick="abreCorreio()">✉️<i class="bdg" id="bc"></i></button><button class="sq" onclick="abreMissoes()">🎯</button><button class="sq" onclick="abreRegras()">📖</button><button class="sq" style="width:auto;padding:0 12px" onclick="abreSuporte()">🤖 Suporte</button><button class="sq" onclick="abreConfig()">⚙️</button><button class="sq sair" title="Sair da conta" onclick="pedeSair()">🚪</button><button class="sq" onclick="telaCheia(1)">⛶</button><small id="est"></small></div>
 </div>
@@ -3715,5 +3715,44 @@ document.addEventListener('touchmove',function(e){if(e.cancelable&&(e.touches.le
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 function volta(){if(document.body.classList.contains('tclOn'))return;[document.documentElement,document.body,document.getElementById('menu')].forEach(function(e){if(e&&(e.scrollLeft||e.scrollTop)){e.scrollLeft=0;e.scrollTop=0}});if(window.scrollX||window.scrollY)window.scrollTo(0,0)}
 setInterval(volta,300);addEventListener('orientationchange',function(){setTimeout(volta,350)})})();
+</script>
+<style>
+#vs{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(70% 90% at 50% 45%,#1d3f8f,#050a1a);color:#fff;font:800 16px system-ui,sans-serif;text-align:center}
+#vs .l{display:flex;align-items:center;justify-content:center;gap:5vw;width:100%}
+#vs .j{width:30vw;display:flex;flex-direction:column;align-items:center;gap:6px;animation:vse .45s ease-out both}
+#vs .j+b+.j{animation-name:vsd}
+#vs .a{width:min(26vh,110px);height:min(26vh,110px);border-radius:18px;border:4px solid #ffd45a;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:42px}
+#vs b.v{background:none;border:0;box-shadow:none;font:900 clamp(42px,14vh,80px) system-ui,sans-serif;color:#ffd45a;text-shadow:0 4px 0 #7a4a00}
+#vs button{background:none;border:2px solid #fff6;border-radius:10px;color:#fff;font:700 14px system-ui;padding:8px 18px}
+@keyframes vse{from{transform:translateX(-60vw)}}@keyframes vsd{from{transform:translateX(60vw)}}
+@media (prefers-reduced-motion:reduce){#vs .j{animation:none}}
+</style>
+<script>
+/* tela VS antes da partida */
+(function(){var t=0;
+function fecha(){clearInterval(t);var v=document.getElementById('vs');if(v)v.remove()}
+function abre(){fecha();if(!P)return;var v=document.createElement('div');v.id='vs';
+v.innerHTML='<div class="l"><div class="j"><div class="a"></div><span></span><small></small></div><b class="v">VS</b><div class="j"><div class="a"></div><span></span><small></small></div></div><div></div><button type="button">Ver a mesa</button>';
+document.body.appendChild(v);v.querySelector('button').onclick=fecha;var js=v.querySelectorAll('.j'),msg=v.children[1],ini=Date.now(),pronto=0,visto='';
+function ve(){if(!jogoOn)return fecha();var a=inf(on&&meu===2?2:1),b=inf(on&&meu===2?1:2),esp_=on&&!opp,chave=JSON.stringify([a.nome,b.nome,esp_]);
+if(chave!==visto){visto=chave;[a,b].forEach(function(p,i){setAv(js[i].children[0],p.nome,p.foto,p.cor);js[i].children[1].textContent=p.nome;js[i].children[2].textContent='Nv '+p.nv+'  🪙 '+p.m});msg.textContent=esp_?'Procurando adversário…':'Boa sorte!'}
+if(!esp_){pronto=pronto||Date.now();if(Date.now()-pronto>2200)fecha()}}
+t=setInterval(ve,200);ve()}
+var ir0=ir;ir=function(x){var antes=jogoOn,r=ir0.apply(this,arguments);if(x==='jogo'&&!antes)setTimeout(abre,60);else if(x!=='jogo')fecha();return r}})();
+</script>
+<style>
+/* menu renovado */
+html body #menu .cards .card.cg{flex:1.4 1 0}
+html body #menu .cards .card.cg b{font-size:clamp(26px,8vh,40px)}
+html body #menu .topb .coin{margin:6px 8px;border:2px solid #ffd45a;border-radius:999px;background:linear-gradient(#3a2a00,#1a1200);color:#ffd45a;font-size:18px;box-shadow:0 0 14px rgba(255,200,60,.35)}
+html body #menu .topb .coin b{font-size:18px}
+html body #menu .bot .sq{min-width:46px;min-height:46px}
+</style>
+<script>
+/* perfil completo: toque na foto ou no nome */
+function meuPerfil(){if(!P)return;var e=est(),t=tacoAtual(),n=needXp(),cq=P.cq||[];
+function linha(a,v,d){return'<tr><td style="text-align:left">'+a+'</td><td>'+(v||0)+' V</td><td>'+(d||0)+' D</td></tr>'}
+mostraPainel('<h2>'+escH(P.nome)+'</h2><p style="text-align:center"><small>ID '+escH(P.id)+'</small></p><p style="text-align:center">Nível <b>'+P.nivel+'</b> ('+P.xp+'/'+n+' XP)</p><div style="height:10px;border-radius:5px;background:#0006;overflow:hidden"><div style="height:100%;background:#ffd45a;width:'+Math.min(100,P.xp/n*100)+'%"></div></div><p style="text-align:center">🪙 '+P.moedas+' &nbsp; 🏒 '+escH(t.nome)+'</p><table style="width:100%;text-align:center">'+linha('Online',e.v,e.d)+linha('Contra o PC',e.cv,e.cd)+'</table><p>Local: '+((e.l1||0)+(e.l2||0))+' partidas</p><h3>Conquistas ('+CQ.filter(function(c){return cq.indexOf(c.id)>=0}).length+'/'+CQ.length+')</h3>'+CQ.map(function(c){var ok=cq.indexOf(c.id)>=0;return'<p style="margin:6px 0;opacity:'+(ok?1:.55)+'">'+(ok?'🏅':'🔒')+' <b>'+escH(c.t)+'</b><br><small>'+escH(c.d)+' (+'+c.r+' 🪙)</small></p>'}).join('')+'<div style="text-align:center"><button onclick="escolheFoto()">📷 Trocar foto</button></div>')}
+(function(){var p=document.querySelector('#menu .prof');if(p){p.style.cursor='pointer';p.addEventListener('click',function(e){e.stopPropagation();meuPerfil()},true)}})();
 </script>
 </body></html>
