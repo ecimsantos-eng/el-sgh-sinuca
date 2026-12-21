@@ -34,6 +34,7 @@ html body #fotoImg{inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw
 #rolR .fechar{display:block;margin:10px auto 0}
 </style>
 <style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<style>#vzb{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:9;display:none;gap:8px;align-items:center;background:#0b1a44;border:2px solid #3cff7a;border-radius:12px;padding:6px 10px;color:#fff;font:800 13px system-ui,sans-serif;box-shadow:0 6px 20px #000}#bv{transition:box-shadow .15s}</style>
 </head><body><div id="fotoImg"></div><div id="teclW"><div id="tecl"></div></div>
 <title>EL SGH Sinuca</title>
 <meta name="claude:search" content="Jogo de sinuca 8 ball pool para celular em modo paisagem, com mesa de pano azul e bordas vermelhas. Jogue contra o computador, no mesmo aparelho ou online com um amigo, girando a mira com o dedo e controlando força e efeito. Também chamado de bilhar ou sinuca brasileira.">
@@ -199,7 +200,7 @@ h1{margin:0;font-size:clamp(40px,12vw,64px);font-style:italic;font-weight:900;le
 <div id="pwr"><div id="pmk"></div></div>
 <canvas id="mesa"></canvas>
 <div id="dir"><div id="spin"><div id="sd"></div></div><button class="bt" onclick="mirar()">🎯</button><button class="bt" id="bs" onclick="som()">🔊</button><button class="bt" onclick="pedeNova()">↻</button><button class="bt" id="bap" onclick="apToggle()" style="display:none">💰</button><button class="bt" id="bv" onclick="voz()">🎧</button><button class="bt" onclick="sairJogo()">☰</button></div>
-<div id="msg"></div><div id="volta"></div><div id="eb"><button class="bt" id="bem" onclick="emoPainel()" style="display:none">💬</button><button class="bt" id="brev" onclick="revanche()" style="display:none">🔁</button></div><div id="emo"></div><div id="bolha"></div>
+<div id="vzb"><span>📞 Seu amigo ligou o fone</span><button class="bt" style="width:auto;padding:0 12px" onclick="voz()">Atender</button><button class="bt" style="width:auto;padding:0 12px" onclick="vzRecusa()">Recusar</button></div><div id="msg"></div><div id="volta"></div><div id="eb"><button class="bt" id="bem" onclick="emoPainel()" style="display:none">💬</button><button class="bt" id="brev" onclick="revanche()" style="display:none">🔁</button></div><div id="emo"></div><div id="bolha"></div>
 </div>
 <script>(function(){function b(e){e.preventDefault()}["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,b,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <script>
@@ -216,11 +217,11 @@ var bolas=[],vez=1,grupos={1:null,2:null},movendo=false,fim=false,mao=false,prim
 var CFG=(function(){var d={};try{d=JSON.parse(localStorage.getItem('elsgh_cfg')||'{}')||{}}catch(e){}var g=d.g==null?-1:Number(d.g);if(!(g>=0&&g<=2))g=2;var pn=Number(d.p);return{g:g,f:Number(d.f)===30?30:60,mu:d.mu===0?0:1,mv:(d.mv===.25||d.mv===.85)?d.mv:.5,p:(pn>=0&&pn<=3)?pn:0,vb:d.vb===0?0:1}})(),sombra=null;
 var gr=n=>n>=1&&n<=7?'lisas':n>=9?'listradas':null;
 var rest=g=>bolas.filter(q=>!q.dentro&&q.n>0&&q.n!==8&&gr(q.n)===g).length;
-function fotoOk(f){return typeof f==='string'&&f.length<30000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:''}
+function fotoOk(f){return typeof f==='string'&&f.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:''}
 function setAv(el,nome,foto,cor){el.style.backgroundImage='';if(cor)el.style.background=cor;var f=fotoOk(foto);if(f){el.textContent='';el.style.backgroundImage='url('+f+')'}else el.textContent=String(nome||'?').slice(0,1).toUpperCase()}
 function escolheFoto(){mostraPainel('<h2>📷 Foto do perfil</h2><p style="text-align:center">Escolha uma foto da galeria ou da câmera. Ela aparece para você e para o seu adversário nas partidas online.</p><div style="text-align:center"><button onclick="$(\'fotoIn\').click()">Escolher foto</button> <button class="sec" onclick="tiraFoto()">Remover foto</button></div>')}
 function tiraFoto(){if(!P)return;P.foto='';guarda();fechaPainel();mostraEst();if(sala)try{sala.presence({foto:''})}catch(e){}toast('Foto removida')}
-function lerFoto(f){if(!f||!/^image\//.test(f.type))return toast('Escolha um arquivo de imagem');var rd=new FileReader();rd.onerror=function(){toast('Não consegui ler essa foto')};rd.onload=function(){var im=new Image();im.onerror=function(){toast('Não consegui abrir essa imagem')};im.onload=function(){try{var c=document.createElement('canvas'),z=80;c.width=c.height=z;var g=c.getContext('2d'),m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.fillStyle='#fff';g.fillRect(0,0,z,z);g.drawImage(im,sx,sy,m,m,0,0,z,z);var u=c.toDataURL('image/jpeg',.72);if(!fotoOk(u))return toast('Foto grande demais, tente outra');P.foto=u;guarda();fechaPainel();mostraEst();if(sala)try{sala.presence({foto:u})}catch(e){}toast('Foto do perfil atualizada!')}catch(e){toast('Não consegui usar essa foto')}};im.src=rd.result};rd.readAsDataURL(f)}
+function lerFoto(f){if(!f||!/^image\//.test(f.type))return toast('Escolha um arquivo de imagem');var rd=new FileReader();rd.onerror=function(){toast('Não consegui ler essa foto')};rd.onload=function(){var im=new Image();im.onerror=function(){toast('Não consegui abrir essa imagem')};im.onload=function(){try{var Z=192,m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2,w=m,cur=document.createElement('canvas'),g;cur.width=cur.height=w;g=cur.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,m,m,0,0,w,w);while(w/2>=Z){var nx=document.createElement('canvas');nx.width=nx.height=w=Math.round(w/2);var q=nx.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(cur,0,0,w,w);cur=nx}var c=document.createElement('canvas');c.width=c.height=Z;g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,Z,Z);g.drawImage(cur,0,0,w,w,0,0,Z,Z);var u='',ql=[.9,.84,.78,.72,.64,.55];for(var k=0;k<ql.length;k++){u=c.toDataURL('image/jpeg',ql[k]);if(fotoOk(u))break;u=''}if(!u)return toast('Foto grande demais, tente outra');P.foto=u;guarda();fechaPainel();mostraEst();if(sala)try{sala.presence({foto:u})}catch(e){}toast('Foto do perfil atualizada!')}catch(e){toast('Não consegui usar essa foto')}};im.src=rd.result};rd.readAsDataURL(f)}
 function vOk(n){return String(n||'').toLowerCase()==='elisson'}
 function vfEl(){var e=document.createElement('span');e.className='vf';e.title='Verificado';return e}
 function setNome(el,n){el.textContent=n;if(vOk(n))el.append(vfEl())}
@@ -526,7 +527,7 @@ function pjsPeer(){if(pjsP)return pjsP;pjsP=new Promise(function(ok){
   if(sala){try{c.close()}catch(e){}return}
   var ad=pjsAdapter(c);pjsAd=ad;toast('Um amigo chamou você para jogar');abreSala(ad);ad.recv(d)})});
  pr.on('error',function(e){var ty=e&&e.type||'';if(ty==='peer-unavailable'){pjsInfo='Amigo não está online agora (ou usa uma versão antiga do jogo)';if(pjsSendFail)pjsSendFail(String(e&&e.message||''));if(pjsAd)pjsAd.retry()}else if(ty==='unavailable-id')pjsInfo='Seu ID ainda está em uso. Feche o jogo em outras abas e aguarde alguns segundos.';else pjsInfo='Erro de conexão: '+(ty||e);if(!done){done=1;clearTimeout(t);ok(null)}});
- pr.on('call',function(c){if(!sala){try{c.close()}catch(e){}return}vzPend=c;toast('Seu amigo ligou o fone. Toque em 🎧 para falar');var b=$('bv');if(b)b.style.background='#1c7a2e'});pr.on('disconnected',function(){pjsInfo='Reconectando…';try{pr.reconnect()}catch(x){}})})});
+ pr.on('call',function(c){if(!sala){try{c.close()}catch(e){}return}vzChega(c)});pr.on('disconnected',function(){pjsInfo='Reconectando…';try{pr.reconnect()}catch(x){}})})});
 pjsP.then(function(p){if(!p)pjsP=null});return pjsP}
 function pjsAdapter(c){var ad={conn:null,H:{},PH:[],mine:{},theirs:null,dead:0,out:null,
  fire:function(j){ad.PH.forEach(function(f){try{f(j)}catch(e){}})},
@@ -710,18 +711,41 @@ requestAnimationFrame(loop)}
 ajusta();novaPartida();spin={x:0,y:0};$('sd').style.left=$('sd').style.top='21px'}
 
 /* voz (fone) entre os dois jogadores */
-var vzMic=null,vzCall=null,vzPend=null,vzAud=null,vzMudo=0;
-function vzFim(){try{if(vzCall)vzCall.close()}catch(e){}try{if(vzPend)vzPend.close()}catch(e){}if(vzMic)vzMic.getTracks().forEach(function(t){t.stop()});if(vzAud){vzAud.srcObject=null}vzMic=vzCall=vzPend=null;vzMudo=0;var b=$('bv');if(b){b.style.background='';b.textContent='🎧'}}
-function vzLiga(c){vzCall=c;c.on('stream',function(st){if(!vzAud){vzAud=new Audio();vzAud.autoplay=true;vzAud.playsInline=true}vzAud.srcObject=st;var pl=vzAud.play();if(pl&&pl.catch)pl.catch(function(){toast('Toque em 🎧 para ouvir o amigo')});toast('Voz conectada')});c.on('close',function(){if(vzCall===c){vzCall=null;toast('Voz encerrada')}});c.on('error',function(){})}
+var vzMic=null,vzCall=null,vzPend=null,vzAud=null,vzMudo=0,vzT=0,vzAC=null,vzAn=null,vzRaf=0,vzBusy=0;
+function vzLive(){return !!(vzMic&&vzMic.getAudioTracks().some(function(t){return t.readyState==='live'}))}
+function vzBtn(t,bg){var b=$('bv');if(b){if(t!=null)b.textContent=t;b.style.background=bg||''}}
+function vzBanner(v){var e=$('vzb');if(e)e.style.display=v?'flex':'none'}
+function vzAudio(){if(!vzAud){vzAud=document.createElement('audio');vzAud.autoplay=true;vzAud.setAttribute('playsinline','');vzAud.style.display='none';document.body.appendChild(vzAud)}return vzAud}
+function vzParaMon(){cancelAnimationFrame(vzRaf);vzAn=null;var b=$('bv');if(b)b.style.boxShadow=''}
+function vzMonitora(st){try{vzParaMon();var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;vzAC=vzAC||new AC();if(vzAC.state==='suspended')vzAC.resume();var an=vzAC.createAnalyser();an.fftSize=256;vzAC.createMediaStreamSource(st).connect(an);vzAn=an;var buf=new Uint8Array(an.frequencyBinCount),last=false;(function t(){vzRaf=requestAnimationFrame(t);if(!vzAn)return;an.getByteFrequencyData(buf);var s=0;for(var i=0;i<buf.length;i++)s+=buf[i];var f=s/buf.length>14;if(f!==last){last=f;var bb=$('bv');if(bb)bb.style.boxShadow=f?'0 0 0 3px #3cff7a,0 0 14px #3cff7a':''}})()}catch(e){}}
+function vzSolta(){if(vzMic)vzMic.getTracks().forEach(function(t){t.stop()});vzMic=null}
+function vzFim(){clearTimeout(vzT);vzParaMon();var c=vzCall,p=vzPend;vzCall=vzPend=null;try{if(c)c.close()}catch(e){}try{if(p)p.close()}catch(e){}vzSolta();if(vzAud){try{vzAud.pause()}catch(e){}vzAud.srcObject=null}vzMudo=0;vzBanner(0);vzBtn('🎧','')}
+function vzLiga(c){clearTimeout(vzT);vzCall=c;vzPend=null;vzBanner(0);var got=0;
+ vzT=setTimeout(function(){if(!got&&vzCall===c){vzCall=null;try{c.close()}catch(e){}vzBtn('🎧','');toast('O amigo não atendeu o fone. Toque em 🎧 para tentar de novo')}},30000);
+ c.on('stream',function(st){if(got)return;got=1;clearTimeout(vzT);var a=vzAudio();a.removeAttribute('src');a.srcObject=st;var pl=a.play();if(pl&&pl.catch)pl.catch(function(){toast('Toque em 🎧 para ouvir o amigo')});vzMonitora(st);vzBtn(vzMudo?'🔇':'🎧','#1c7a2e');toast('Voz conectada! Pode falar')});
+ c.on('close',function(){clearTimeout(vzT);if(vzCall===c){vzCall=null;vzParaMon();vzBtn('🎧','');toast('Voz encerrada. Toque em 🎧 para ligar de novo')}});
+ c.on('error',function(){if(vzCall===c){vzCall=null;vzParaMon();vzBtn('🎧','')}})}
+function vzChega(c){var mine='elsgh-'+(P&&P.id),cur=vzCall;
+ if(cur){if(String(c.peer)<mine){vzCall=null;clearTimeout(vzT);try{cur.close()}catch(e){}}else{try{c.close()}catch(e){}return}}
+ if(vzPend&&vzPend!==c){try{vzPend.close()}catch(e){}vzPend=null}
+ if(vzLive()){vzMudo=0;vzMic.getTracks().forEach(function(t){t.enabled=true});c.answer(vzMic);vzLiga(c);toast('Voz conectada! Pode falar');return}
+ vzPend=c;vzBanner(1);vzBtn('📞','#1c7a2e');try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}toast('📞 Seu amigo ligou o fone. Toque em Atender')}
+function vzRecusa(){if(vzPend){try{vzPend.close()}catch(e){}vzPend=null}vzBanner(0);vzBtn('🎧','')}
 async function voz(){
  if(!sala||!on){toast('O fone funciona no jogo online 1 contra 1');return}
- if(vzMic&&vzCall){vzMudo=!vzMudo;vzMic.getTracks().forEach(function(t){t.enabled=!vzMudo});$('bv').textContent=vzMudo?'🔇':'🎧';toast(vzMudo?'Microfone desligado':'Microfone ligado');if(vzAud&&vzAud.paused)vzAud.play().catch(function(){});return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não deixa usar o microfone');return}
- try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('Permita o microfone para usar o fone');return}
- var p=await pjsPeer();if(!p){toast('Conexão indisponível');vzFim();return}
- if(vzPend){var c=vzPend;vzPend=null;c.answer(vzMic);vzLiga(c)}
- else{var oid=pjsAd&&pjsAd.conn&&pjsAd.conn.peer;if(!oid){toast('Espere o amigo entrar na sala');vzFim();return}vzLiga(p.call(oid,vzMic));toast('Chamando o amigo…')}
- $('bv').style.background='#1c7a2e'}
+ if(vzCall&&vzLive()){vzMudo=!vzMudo;vzMic.getTracks().forEach(function(t){t.enabled=!vzMudo});vzBtn(vzMudo?'🔇':'🎧',vzMudo?'#7a1c1c':'#1c7a2e');toast(vzMudo?'Microfone desligado':'Microfone ligado');var au=vzAudio();if(au.srcObject&&au.paused)au.play().catch(function(){});return}
+ if(vzBusy)return;vzBusy=1;
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não deixa usar o microfone');return}
+  var au2=vzAudio();try{au2.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var pp=au2.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}
+  if(!vzLive()){try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vzMic=null;toast(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho':'Permita o microfone nas configurações do navegador para usar o fone');return}}
+  vzMudo=0;vzMic.getTracks().forEach(function(t){t.enabled=true});
+  var p=await pjsPeer();if(!p){toast('Conexão indisponível');vzSolta();return}
+  if(!sala||!on){vzFim();return}
+  if(vzCall&&vzLive()){return}
+  if(vzPend){var c=vzPend;vzPend=null;c.answer(vzMic);vzLiga(c);toast('Atendendo…')}
+  else{var oid=pjsAd&&pjsAd.conn&&pjsAd.conn.peer;if(!oid){toast('Espere o amigo entrar na sala');vzSolta();return}vzLiga(p.call(oid,vzMic));vzBtn('📞','#c98a00');toast('Chamando o amigo…')}
+ }finally{vzBusy=0}}
 /* ícone e manifesto do app (Adicionar à Tela de Início) */
 (function(){try{var c=document.createElement('canvas');c.width=c.height=180;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,180);gr.addColorStop(0,'#183a8c');gr.addColorStop(1,'#070d1f');g.fillStyle=gr;g.fillRect(0,0,180,180);g.fillStyle='#f2b91c';g.beginPath();g.arc(90,78,42,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(90,78,17,0,7);g.fill();g.fillStyle='#201500';g.font='900 26px system-ui,sans-serif';g.textAlign='center';g.fillText('8',90,87);g.fillStyle='#ffd45a';g.font='900 28px system-ui,sans-serif';g.fillText('EL SGH',90,155);
 var u=c.toDataURL('image/png'),l=document.createElement('link');l.rel='apple-touch-icon';l.href=u;document.head.appendChild(l);
