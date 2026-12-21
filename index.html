@@ -3461,7 +3461,7 @@ var qrcode = function() {
 var PIXAPI='https://legendary-malasada-e4d6f9.netlify.app/.netlify/functions/',PACS=[{id:'d50',q:50,v:5},{id:'d120',q:120,v:10},{id:'d300',q:300,v:25},{id:'d700',q:700,v:50},{id:'d1500',q:1500,v:100}],dmN=0,dmT=0;
 function dmLer(cb){if(!FB_URL||!P||!P.id)return;fetch(fbU('diamantes/'+P.id)).then(function(r){return r.ok?r.json():null}).then(function(v){v=typeof v==='number'?v:0;var ch=v>dmN;dmN=v;var e=$('dmn');if(e)e.textContent=v;if(cb)cb(ch)}).catch(function(){})}
 function abreDiamantes(){if(!P||!P.id)return;clearInterval(dmT);var h='<h2>💎 Diamantes</h2><p style="text-align:center">Você tem <b style="color:#7fe9ff">'+dmN+' 💎</b><br><small>Pague com Pix e toque em “Já paguei”. O dono libera os diamantes em poucos minutos.</small></p><div style="display:flex;flex-direction:column;gap:8px">';PACS.forEach(function(k){h+='<button onclick="compraDm(\''+k.id+'\')" style="display:flex;justify-content:space-between">💎 '+k.q+'<span>R$ '+k.v+',00</span></button>'});mostraPainel(h+'</div>');dmLer(function(){})}
-var PIXK='11406112321',PIXN='ELISSON',PIXC='FORTALEZA';
+var PIXK='129010be-a369-458a-917c-fdae012f7303',PIXN='ELISSON',PIXC='FORTALEZA';
 function pixTlv(i,v){v=String(v);return i+('0'+v.length).slice(-2)+v}
 function pixCrc(s){var c=0xFFFF,i,j;for(i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return('000'+c.toString(16).toUpperCase()).slice(-4)}
 function pixCode(v,tx){var mc=pixTlv('00','br.gov.bcb.pix')+pixTlv('01',PIXK);var p=pixTlv('00','01')+pixTlv('01','11')+pixTlv('26',mc)+pixTlv('52','0000')+pixTlv('53','986')+pixTlv('54',v.toFixed(2))+pixTlv('58','BR')+pixTlv('59',PIXN)+pixTlv('60',PIXC)+pixTlv('62',pixTlv('05',tx||'***'))+'6304';return p+pixCrc(p)}
