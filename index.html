@@ -35,7 +35,7 @@ html body #fotoImg{inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw
 </style>
 <style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
 <style>#vzb{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:9;display:none;gap:8px;align-items:center;background:#0b1a44;border:2px solid #3cff7a;border-radius:12px;padding:6px 10px;color:#fff;font:800 13px system-ui,sans-serif;box-shadow:0 6px 20px #000}#bv{transition:box-shadow .15s}</style>
-</head><body><div id="fotoImg"></div><div id="teclW"><div id="tecl"></div></div>
+<style>#tecl,#tecl button{touch-action:none!important;-webkit-tap-highlight-color:transparent}</style></head><body><div id="fotoImg"></div><div id="teclW"><div id="tecl"></div></div>
 <title>EL SGH Sinuca</title>
 <meta name="claude:search" content="Jogo de sinuca 8 ball pool para celular em modo paisagem, com mesa de pano azul e bordas vermelhas. Jogue contra o computador, no mesmo aparelho ou online com um amigo, girando a mira com o dedo e controlando força e efeito. Também chamado de bilhar ou sinuca brasileira.">
 <style>
@@ -924,7 +924,8 @@ function esconde(){document.body.classList.remove('tclOn');TC.inp=null}
 document.addEventListener('focusin',function(e){if(el(e.target)&&pt())mostra(e.target)});
 document.addEventListener('focusout',function(){setTimeout(function(){if(!el(document.activeElement))esconde()},140)});
 var T=$('tecl');['mousedown','touchstart'].forEach(function(n){T.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
-T.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;e.preventDefault();var k=b.dataset.k;tecla(k);clearInterval(TC.rep);clearTimeout(TC.rep2);if(k==='<'){TC.rep2=setTimeout(function(){TC.rep=setInterval(apaga,70)},420)}});
+function achaBt(x,y){var bs=T.querySelectorAll('button'),best=null,bd=1e9,i,r,dx,dy,d;for(i=0;i<bs.length;i++){r=bs[i].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return bs[i];dx=x<r.left?r.left-x:(x>r.right?x-r.right:0);dy=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=bs[i]}}return bd<=10?best:null}
+T.addEventListener('pointerdown',function(e){var b=achaBt(e.clientX,e.clientY);if(!b)return;e.preventDefault();var k=b.dataset.k;tecla(k);clearInterval(TC.rep);clearTimeout(TC.rep2);if(k==='<'){TC.rep2=setTimeout(function(){TC.rep=setInterval(apaga,70)},420)}});
 ['pointerup','pointercancel','pointerleave'].forEach(function(n){T.addEventListener(n,function(){clearInterval(TC.rep);clearTimeout(TC.rep2)})});
 function muda(){marca();if(!pt()){esconde()}}
 addEventListener('orientationchange',function(){setTimeout(muda,250)});addEventListener('resize',function(){clearTimeout(muda.t);muda.t=setTimeout(muda,250)});
