@@ -735,13 +735,22 @@ x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;x.strokeRect(M-B-1,M-B-1,W-2*M+2*B
 KN.forEach(function(k){var g=x.createRadialGradient(k[0]-1.5,k[1]-1.5,.5,k[0],k[1],KR+1);g.addColorStop(0,pn[0]);g.addColorStop(.6,pn[1]);g.addColorStop(1,pn[2]);x.beginPath();x.arc(k[0],k[1],KR,0,7);x.fillStyle=g;x.fill();x.lineWidth=1;x.strokeStyle='rgba(0,0,20,.6)';x.stroke()})}
 /* sons mais reais (clique da resina, batida da borracha, queda na caçapa, taco) */
 var sUlt=0;function nb(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var a=NB.getChannelData(0);for(var i=0;i<a.length;i++)a[i]=Math.random()*2-1}return NB}
-function ruido(t,f,q,v,d,tp){var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();fl.type=tp||'bandpass';fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start(t,Math.random()*.4,d+.02)}
-function tom(t,f,f2,v,d){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+var SB=null;function saida(){if(!SB){SB=AC.createGain();SB.gain.value=2.6;var cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;SB.connect(cp);cp.connect(AC.destination);var n=Math.floor(AC.sampleRate*.3),ir=AC.createBuffer(2,n,AC.sampleRate);for(var c=0;c<2;c++){var a=ir.getChannelData(c);for(var k=0;k<n;k++)a[k]=(Math.random()*2-1)*Math.pow(1-k/n,3.2)}var cv2=AC.createConvolver();cv2.buffer=ir;var w=AC.createGain();w.gain.value=.14;SB.connect(cv2);cv2.connect(w);w.connect(AC.destination)}return SB}
+function ruido(t,f,q,v,d,tp){var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb();fl.type=tp||'bandpass';fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(fl);fl.connect(g);g.connect(saida());s.start(t,Math.random()*.4,d+.02)}
+function tom(t,f,f2,v,d){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(saida());o.start(t);o.stop(t+d+.02)}
+/* ressonância fixa (sem varredura de tom): é isso que faz soar como bola de resina de verdade */
+function modo(t,f,v,d){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.0008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(saida());o.start(t);o.stop(t+d+.02)}
 function sOk(){if(mudo||!AC)return 0;var n=performance.now();if(n-sUlt<9)return 0;sUlt=n;return 1}
-function sBola(p){if(!sOk())return;try{var v=Math.min(.5,.07+p/13),t=AC.currentTime,r=Math.random();ruido(t,3800+r*900,1.3,v*.9,.014);tom(t,2300+r*500,1900,v*.5,.05);tom(t,1200+r*200,1050,v*.32,.1)}catch(e){}}
+function sBola(p){if(!sOk())return;try{var v=Math.min(.55,.06+p/12),t=AC.currentTime,r=Math.random()*.06+.97;ruido(t,5200,.9,v*.8,.006,'highpass');modo(t,2650*r,v*.55,.05);modo(t,4380*r,v*.3,.032);modo(t,6900*r,v*.14,.02);modo(t,1480*r,v*.3,.07);tom(t,110,110,v*.22,.05)}catch(e){}}
 function sTab(h){if(mudo||!AC)return;try{var v=Math.min(.5,.05+h/18),t=AC.currentTime;tom(t,115+h*3,58,v*.85,.17);ruido(t,520+h*25,.7,v*.55,.08,'lowpass')}catch(e){}}
 function sCac(){if(mudo||!AC)return;try{var t=AC.currentTime;ruido(t,430,.7,.38,.3,'lowpass');tom(t,100,48,.38,.3);ruido(t+.13,1800,3,.12,.03);ruido(t+.2,1500,3,.09,.03)}catch(e){}}
-function sTaco(f){if(mudo||!AC)return;try{var v=Math.min(.6,.2+f/40),t=AC.currentTime;ruido(t,2600,1.4,v*.85,.02);tom(t,1700,900,v*.4,.05);tom(t,170,90,v*.55,.08)}catch(e){}}
+function sTaco(f){if(mudo||!AC)return;try{var v=Math.min(.7,.22+f/38),t=AC.currentTime,r=Math.random()*.05+.975;
+/* ponta do taco (couro) tocando a bola: estalo curto e seco */
+ruido(t,4200,.8,v*.9,.005,'highpass');ruido(t,2300,1.6,v*.55,.012);
+/* corpo da bola de resina soando */
+modo(t,2450*r,v*.6,.075);modo(t,3980*r,v*.34,.05);modo(t,6300*r,v*.16,.03);modo(t,1350*r,v*.38,.11);
+/* a bola e o taco sobre a madeira da mesa */
+tom(t,130,120,v*.42,.09);ruido(t+.004,420,.8,v*.28,.05,'lowpass')}catch(e){}}
 /* depois do 1 contra 1 o jogo volta sozinho para a tela inicial */
 var fimT=0,fimS=null,fimR=0;
 function fimAuto(){var v=$('volta');if(!(fim&&on&&sala)){if(fimT){fimT=0;fimS=null;if(v)v.classList.remove('on')}return}
