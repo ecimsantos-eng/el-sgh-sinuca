@@ -734,7 +734,7 @@ var v=document.createElement('video');v.src='convite.mp4';v.playsInline=true;v.s
 function bt(t,c){var b=document.createElement('button');b.textContent=t;b.style.cssText='position:absolute;'+c+';padding:12px 20px;border:0;border-radius:24px;background:#ffd45a;color:#08102a;font:bold 16px sans-serif';e.appendChild(b);return b}
 e.appendChild(v);
 var som=bt('🔊 Ativar som','left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))');som.style.display='none';som.onclick=function(){v.muted=false;som.style.display='none';v.play()};
-v.onended=v.onerror=fechaVideo;document.body.appendChild(e);
+v.onended=fechaVideo;v.onerror=function(){fechaVideo();toast('Vídeo não carregou: confira se o convite.mp4 está no GitHub',8000)};document.body.appendChild(e);
 v.play().catch(function(){v.muted=true;som.style.display='';v.play().catch(fechaVideo)});
 setTimeout(function(){if(e.isConnected)fechaVideo()},9000)}
 function abreSala(r){carregando(0);sala=r;presK='';opp=null;meu=0;ia=false;on=true;esp=true;ir('jogo');iniciar();novaPartida();
@@ -3830,7 +3830,7 @@ function abre(){fecha();if(!P)return;var v=document.createElement('div');v.id='v
 v.innerHTML='<div class="l"><div class="j"><div class="a"></div><span></span><small></small></div><b class="v">VS</b><div class="j"><div class="a"></div><span></span><small></small></div></div><div></div><button type="button">Ver a mesa</button>';
 document.body.appendChild(v);v.querySelector('button').onclick=fecha;var js=v.querySelectorAll('.j'),msg=v.children[1],ini=Date.now(),pronto=0,visto='';
 function ve(){if(!jogoOn)return fecha();var a=inf(on&&meu===2?2:1),b=inf(on&&meu===2?1:2),esp_=on&&!opp,chave=JSON.stringify([a.nome,b.nome,esp_]);
-if(chave!==visto){visto=chave;[a,b].forEach(function(p,i){setAv(js[i].children[0],p.nome,p.foto,p.cor);js[i].children[1].textContent=p.nome;js[i].children[2].textContent='Nv '+p.nv+'  🪙 '+p.m});msg.textContent=esp_?'Procurando adversário…':'Boa sorte!'}
+if(chave!==visto){visto=chave;[a,b].forEach(function(p,i){setAv(js[i].children[0],p.nome,p.foto,p.cor);js[i].children[1].textContent=p.nome;js[i].children[2].textContent=p.nv==null?'':'Nv '+p.nv+'  🪙 '+p.m});msg.textContent=esp_?'Procurando adversário…':'Boa sorte!'}
 if(!esp_){pronto=pronto||Date.now();if(Date.now()-pronto>2200)fecha()}}
 t=setInterval(ve,200);ve()}
 var ir0=ir;ir=function(x){var antes=jogoOn,r=ir0.apply(this,arguments);if(x==='jogo'&&!antes)setTimeout(abre,60);else if(x!=='jogo')fecha();return r}})();
