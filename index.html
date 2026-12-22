@@ -86,6 +86,7 @@ html body .topb{padding-top:0}
 html body .bot{padding-bottom:10px}
 }
 </style><style>@media (orientation:portrait){#vidconv{inset:auto!important;top:0!important;left:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}</style>
+<style>#tecl.num .tr{max-width:420px;margin-left:auto;margin-right:auto;gap:8px;margin-bottom:6px}#tecl.num button{flex:1 1 0!important;height:40px;font-size:21px}</style>
 </head><body><div id="fotoImg"></div><div id="teclW"><div id="tecl"></div></div>
 <title>EL SGH – Sinuca 2027 Online</title>
 <meta name="description" content="EL SGH é um jogo de sinuca (bilhar 8 ball) grátis para jogar no celular. Jogue contra o computador, com um amigo no mesmo aparelho ou online 1x1.">
@@ -523,7 +524,7 @@ function evJoga(i){if(P&&!P.tut)return tutorial(function(){evJoga(i)});iaIni(EVL
 function evNota(f,n){if(!EVA||!ia||vez!==1)return;EVA.tac++;if(f)EVA.faltas++;if(!f&&n){EVA.seq+=n;EVA.max=Math.max(EVA.max,EVA.seq);if(jog===1)EVA.q=1}else EVA.seq=0}
 function evFim(w){if(!EVA||!ia)return;var a=EVA,e=EVL[a.i],t=e.tipo,ok=w===1&&(t==='t'?a.tac<=e.v:t==='f'?a.faltas<=e.v:t==='s'?a.max>=e.v:t==='q'?!!a.q:true);evZera(a.i);var novo=ok&&!(P.ev&&P.ev[a.i]);if(novo){P.ev=P.ev||{};P.ev[a.i]=1;ganha(e.r,0)}setTimeout(function(){toast(ok?'🎪 Evento vencido: '+e.nome+(novo?' (+'+e.r+' 🪙)':''):'🎪 Evento não cumprido: '+e.nome)},2500)}
 function jogarIA(){if(P&&!P.tut)return tutorial(jogarIA);mostraPainel('<h2>🤖 Contra o PC</h2><p style="text-align:center">Escolha a dificuldade</p><div style="text-align:center"><button onclick="iaIni(0)">😀 Fácil</button> <button onclick="iaIni(1)">😐 Médio</button> <button onclick="iaIni(2)">😈 Difícil</button> <button onclick="iaIni(3)">💀 Impossível</button></div><p style="text-align:center"><small>Cada vitória vale 30 🪙 no fácil, 60 no médio 100 no difícil e 200 no impossível.</small></p>')}
-function iaIni(n){EVA=null;iaNv=n;fechaPainel();ia=true;on=false;ir('jogo');iniciar()}
+function iaIni(n){EVA=null;iaNv=n;fechaPainel();ia=true;on=false;ir('jogo');iniciar();tocaVideo()}
 function caixa(){if(P.moedas<300)return toast('Moedas insuficientes');P.moedas-=300;var r=Math.random(),msg,g;if(r<.48){g=50+Math.floor(Math.random()*151);P.moedas+=g;msg='Você ganhou '+g+' moedas'}else if(r<.96){g=200+Math.floor(Math.random()*201);P.moedas+=g;msg='Você ganhou '+g+' moedas'}else{var fal=TACOS.filter(function(t){return P.tem.indexOf(t.id)<0&&t.preco<=3000});if(fal.length){var t=fal[Math.floor(Math.random()*fal.length)];P.tem.push(t.id);P.taco=t.id;msg='Taco novo: '+t.nome+'!'}else{P.moedas+=800;msg='Você ganhou 800 moedas'}}guarda();mostraEst();loja();toast('🎁 '+msg);conquistas()}
 var EMO=['👏','😂','😮','😎','😡','🙏','Boa jogada!','Que azar!','Boa sorte!','Vamos de novo?','Foi por pouco!','Calma que eu viro!'];
 function emoPainel(){var e=$('emo');if(!e||!on||!sala)return;if(e.classList.contains('on')){e.classList.remove('on');return}e.innerHTML='';EMO.forEach(function(t,i){var b=document.createElement('button');b.textContent=t;b.onclick=function(){emoEnvia(i)};e.appendChild(b)});e.classList.add('on')}
@@ -729,7 +730,7 @@ abreSala(r);if(r.out){aviso('Aguardando seu amigo abrir o jogo…',6000);var r_=
 var vidAte=0;
 function fechaVideo(){var e=$('vidconv');if(!e)return;var v=e.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(x){}e.remove()}
 function tocaVideo(r){fechaVideo();var e=document.createElement('div');e.id='vidconv';e.style.cssText='position:fixed;inset:0;z-index:100000;background:#000';
-var v=document.createElement('video');v.src='convite.mp4';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='width:100%;height:100%;object-fit:contain';
+var v=document.createElement('video');v.src='convite.mp4';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='width:100%;height:100%;object-fit:cover';
 function bt(t,c){var b=document.createElement('button');b.textContent=t;b.style.cssText='position:absolute;'+c+';padding:12px 20px;border:0;border-radius:24px;background:#ffd45a;color:#08102a;font:bold 16px sans-serif';e.appendChild(b);return b}
 e.appendChild(v);
 var som=bt('🔊 Ativar som','left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))');som.style.display='none';som.onclick=function(){v.muted=false;som.style.display='none';v.play()};
@@ -1233,10 +1234,10 @@ var mt;new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(marca,60)}
 function ins(c){var i=TC.inp;if(!i)return;if(i.maxLength>0&&i.value.length>=i.maxLength)return;var a=null,b=null;try{a=i.selectionStart;b=i.selectionEnd}catch(x){}if(a==null){i.value+=c}else{i.value=i.value.slice(0,a)+c+i.value.slice(b);try{i.setSelectionRange(a+c.length,a+c.length)}catch(x){}}i.dispatchEvent(new Event('input',{bubbles:true}))}
 function apaga(){var i=TC.inp;if(!i)return;var a=null,b=null;try{a=i.selectionStart;b=i.selectionEnd}catch(x){}if(a==null){i.value=i.value.slice(0,-1)}else if(a!==b){i.value=i.value.slice(0,a)+i.value.slice(b);try{i.setSelectionRange(a,a)}catch(x){}}else if(a>0){i.value=i.value.slice(0,a-1)+i.value.slice(a);try{i.setSelectionRange(a-1,a-1)}catch(x){}}i.dispatchEvent(new Event('input',{bubbles:true}))}
 function enter(){var i=TC.inp;if(i){i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));try{i.blur()}catch(x){}}esconde()}
-function linhas(){if(TC.m==='num1')return[['1','2','3','4','5','6','7','8','9','0'],['<','OK']];
+function linhas(){if(TC.m==='num1')return[['1','2','3'],['4','5','6'],['7','8','9'],['<','0','OK']];
 if(TC.m==='abc')return[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ç'],['^','z','x','c','v','b','n','m','<'],['#','@','_',' ','.','-','OK']];
 return[['1','2','3','4','5','6','7','8','9','0'],['@','#','$','&','+','-','=','(',')','/'],['.',',','?','!',':',';','"','_','<'],['A','@',' ','.','OK']]}
-function monta(){var T=$('tecl');T.innerHTML='';linhas().forEach(function(l){var r=document.createElement('div');r.className='tr';l.forEach(function(k){var b=document.createElement('button');b.type='button';b.dataset.k=k;
+function monta(){var T=$('tecl');T.innerHTML='';T.classList.toggle('num',TC.m==='num1');linhas().forEach(function(l){var r=document.createElement('div');r.className='tr';l.forEach(function(k){var b=document.createElement('button');b.type='button';b.dataset.k=k;
 if(k==='<'){b.textContent='⌫';b.className='sp'}else if(k==='OK'){b.textContent='✓';b.className='ok'}else if(k==='^'){b.textContent='⇧';b.className='sp'+(TC.sh?' on':'')}else if(k==='#'){b.textContent='123';b.className='sp'}else if(k==='A'){b.textContent='ABC';b.className='sp'}else if(k===' '){b.textContent='espaço';b.className='esp'}else b.textContent=(TC.m==='abc'&&TC.sh)?k.toUpperCase():k;
 r.appendChild(b)});T.appendChild(r)})}
 function tecla(k){if(k==='<')return apaga();if(k==='OK')return enter();if(k==='^'){TC.sh=TC.sh?0:1;return monta()}if(k==='#'){TC.m='sym';return monta()}if(k==='A'){TC.m='abc';return monta()}
