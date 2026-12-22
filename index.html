@@ -630,7 +630,7 @@ function entrega(c){if(typeof c!=='number')chain=0;if(entrBusy||!P||!P.saida||!P
 function mailIn(c,d){if(!P)return;var id=String(c.peer||'').replace('elsgh-','');if(!/^\d{6}$/.test(id)||id===P.id)return;mailProc(id,d);try{c.send({t:'fr',k:'ack'})}catch(e){}}
 function mailProc(id,d){var nome=String(d.nome||'').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\d_]/g,'').slice(0,14)||('Amigo'+id);
 if(d.k==='recusa'){if(pedido&&pedido.id===id){cancelaPedido();toast(nome+' recusou o convite')}return}
-if(d.k==='aceite'){if(pedido&&pedido.id===id){var al=pedido.a;cancelaPedido();carregando(1);entrarOnline(al)}return}
+if(d.k==='aceite'){if(pedido&&pedido.id===id){var al=pedido.a;cancelaPedido();carregando(1);vidAte=Date.now()+60000;entrarOnline(al)}return}
 if(d.k==='convite'){if(P.amigos.some(a=>a.id===id)&&Date.now()-(+d.ts||0)<180000&&!sala&&espera!==id&&!(pedido&&pedido.id===id))convite(id,nome);return}
 if(d.k==='req'){if(P.amigos.some(a=>a.id===id)){if(!P.saida.some(x=>x.id===id&&x.k==='ok'))P.saida.push({id:id,k:'ok'})}
 else if(P.pend.some(a=>a.id===id)){P.pend=P.pend.filter(a=>a.id!==id);P.saida=P.saida.filter(x=>!(x.id===id&&x.k==='req'));P.amigos.push({id:id,nome:nome});P.saida.push({id:id,k:'ok'});toast(nome+' agora é seu amigo!')}
@@ -673,7 +673,7 @@ var ausI=0;
 function cancelaAus(){clearInterval(ausI);ausI=0}
 function iniciaAus(){if(ausI||fim||!sala||!on)return;var s_=sala,lim=Date.now()+20000;ausI=setInterval(function(){if(sala!==s_||fim){cancelaAus();return}var t=Math.ceil((lim-Date.now())/1000);if(t>0){aviso('Seu amigo saiu. Ele tem '+t+'s para voltar ou você vence',1200);return}cancelaAus();venceAus()},500)}
 function venceAus(){if(!sala||fim||!meu)return;var s_=sala;if(apLock)apPaga(1);fim=true;gan=meu;registra(meu);hud();aviso('Seu amigo não voltou em 20s. Você venceu!',4000);setTimeout(function(){if(sala===s_){sairJogo();abreAmigos()}},3500)}
-function sairJogo(){cancelaAus();vzFim();ia=false;if(sala){var s_=sala,dl=on&&apLock&&!fim;if(dl){if(!confirm('Há uma aposta em andamento. Sair conta como desistência e você perde 50 moedas. Sair mesmo?'))return;try{s_.emit('saiu',{})}catch(e){}apPaga(0)}if(dl)setTimeout(function(){try{s_.leave()}catch(e){}},500);else{try{s_.leave()}catch(e){}}}sala=null;on=false;meu=0;esp=false;opp=null;movendo=false;ir('menu');mostraEst()}
+function sairJogo(){cancelaAus();vzFim();ia=false;if(sala){var s_=sala,dl=on&&apLock&&!fim;if(dl){if(!confirm('Há uma aposta em andamento. Sair conta como desistência e você perde 50 moedas. Sair mesmo?'))return;try{s_.emit('saiu',{})}catch(e){}apPaga(0)}if(dl)setTimeout(function(){try{s_.leave()}catch(e){}},500);else{try{s_.leave()}catch(e){}}}fechaVideo();vidAte=0;sala=null;on=false;meu=0;esp=false;opp=null;movendo=false;ir('menu');mostraEst()}
 var cxBusy=0,cxInfo='verificando…';
 function fbU(p){return FB_URL.replace(/\/+$/,'')+'/'+p+'.json'}
 function cxSend(id,m){if(!FB_URL)return Promise.resolve(false);return fetch(fbU('jogadores/'+id+'/cx/'+P.id+'_'+m.k),{method:'PUT',body:JSON.stringify({k:m.k,id:P.id,nome:P.nome,ts:Date.now()})}).then(function(r){cxInfo=r.ok?'ok':'erro '+r.status;return r.ok},function(){cxInfo='sem conexão';return false})}
@@ -724,9 +724,21 @@ async function entrarOnline(a){toast('Conectando…');var r=null;try{r=window.cl
 if(!r&&a){var p=await pjsPeer();if(p){r=pjsAdapter(null);r.out=a.id;pjsAd=r;r.attach(p.connect('elsgh-'+a.id,{reliable:true}))}}
 if(!r)return toast('Online indisponível. Confira a internet e tente de novo.');
 abreSala(r);if(r.out){aviso('Aguardando seu amigo abrir o jogo…',6000);var r_=r;setTimeout(function(){if(sala===r_&&!r_.theirs)aviso('Ainda sem conexão com seu amigo. '+pjsInfo+' Peça para ele abrir o jogo e entrar na conta.',9000)},25000)}}
+/* vídeo do convite (1 contra 1) */
+var vidAte=0;
+function fechaVideo(){var e=$('vidconv');if(!e)return;var v=e.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(x){}e.remove()}
+function tocaVideo(r){fechaVideo();var e=document.createElement('div');e.id='vidconv';e.style.cssText='position:fixed;inset:0;z-index:100000;background:#000';
+var v=document.createElement('video');v.src='convite.mp4';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='width:100%;height:100%;object-fit:contain';
+function bt(t,c){var b=document.createElement('button');b.textContent=t;b.style.cssText='position:absolute;'+c+';padding:12px 20px;border:0;border-radius:24px;background:#ffd45a;color:#08102a;font:bold 16px sans-serif';e.appendChild(b);return b}
+e.appendChild(v);
+var som=bt('🔊 Ativar som','left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))');som.style.display='none';som.onclick=function(){v.muted=false;som.style.display='none';v.play()};
+v.onended=v.onerror=fechaVideo;document.body.appendChild(e);
+v.play().catch(function(){v.muted=true;som.style.display='';v.play().catch(fechaVideo)});
+setTimeout(function(){if(e.isConnected)fechaVideo()},9000)}
 function abreSala(r){carregando(0);sala=r;presK='';opp=null;meu=0;ia=false;on=true;esp=true;ir('jogo');iniciar();novaPartida();
 r.presence({on:1,t:Date.now()+Math.random(),nome:P.nome,nv:P.nivel,m:P.moedas,v:(est().v||0),d:(est().d||0),foto:P.foto||''});
 r.onPeers(c=>{papel();if(c.left.some(x=>!x.isMe))iniciaAus();if(c.joined.some(x=>!x.isMe))cancelaAus();if(meu===1&&!movendo&&c.joined.some(x=>!x.isMe))sync();if(apLock&&!fim&&c.left.some(x=>!x.isMe)){var s_=sala;setTimeout(function(){if(sala===s_&&apLock&&!fim&&!opp)apPaga(1)},30000)}});
+if(Date.now()<vidAte){vidAte=0;tocaVideo(r)}
 r.on('saiu',m=>{if(!m.isMe&&apLock&&!fim)apPaga(1)});
 r.on('tiro',m=>{var d=m.data;if(m.isMe||movendo||fim||!d||typeof d.a!=='number'||typeof d.f!=='number')return;var B=bolas;ang=d.a;pot=Math.max(0,Math.min(100,(d.f-2)/26*100));lunge=Date.now();lungeP=pot*.9;setTimeout(function(){lunge=0;pot=0;if(bolas===B&&!fim)bate(d.a,Math.min(30,d.f),+d.sx||0,+d.sy||0)},95)});
 r.on('mira',m=>{var d=m.data;if(m.isMe||movendo||fim||lunge||vez===meu||!d||typeof d.a!=='number'||typeof d.p!=='number')return;ang=d.a;pot=Math.max(0,Math.min(100,d.p))});
@@ -1185,7 +1197,7 @@ function pedirJogo(a){if(sala)return toast('Saia da sala atual primeiro');if(ped
 function cancelaPedido(){if(pedido)clearTimeout(pedido.tm);pedido=null;fechaPainel()}
 function carregando(on){var e=$('carga');clearTimeout(cargaT);if(!on){espera='';if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='carga';e.className='panel';e.style.cssText='position:fixed;inset:0;z-index:99990;background:#08102aee;color:#ffd45a;display:flex;align-items:center;justify-content:center;font:bold 24px sans-serif';e.textContent='🎱 Carregando…';document.body.appendChild(e)}cargaT=setTimeout(function(){carregando(0);toast('Não foi possível conectar. Tentem de novo.')},30000)}
 function recusaConvite(id){fechaPainel();manda(id,'recusa');toast('Convite recusado')}
-function aceitaConvite(id){fechaPainel();var a=P.amigos.find(function(x){return x.id===id})||{id:id,nome:'Amigo'};espera=id;carregando(1);manda(id,'aceite');if(window.claude)entrarOnline(a)}
+function aceitaConvite(id){fechaPainel();var a=P.amigos.find(function(x){return x.id===id})||{id:id,nome:'Amigo'};espera=id;carregando(1);vidAte=Date.now()+60000;manda(id,'aceite');if(window.claude)entrarOnline(a)}
 
 $('fotoIn').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';lerFoto(f)});$('mav').addEventListener('click',escolheFoto);$('jogo').addEventListener('pointerdown',function(){if(jogoOn)fsJogo()});['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,function(){setTimeout(ajusta,250)})});
 /* tela de abertura animada */
