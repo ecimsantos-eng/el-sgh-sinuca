@@ -277,7 +277,7 @@ var t0=Date.now(),iv=setInterval(function(){var b=document.getElementById('spb')
 <button class="card cg" onclick="abreAmigos()">Jogar<b>1 contra 1</b><small>online com um amigo</small></button>
 <button class="card cp" onclick="jogarIA()">Jogar<b>Contra o PC</b><small>1 jogador</small></button>
 <button class="card cb" onclick="jogarLocal()">Jogar<b>Local</b><small>mesmo aparelho</small></button>
-<button class="card cy" onclick="abreAmigos();partidaRapida()">Partida<b>Rápida</b><small>adversário aleatório</small></button>
+<button class="card cy" onclick="partidaRapida()">Partida<b>Rápida</b><small>adversário aleatório</small></button>
 </div>
 <div class="bot"><button class="sq" onclick="abreAmigos()">👥</button><button class="sq" style="width:auto;padding:0 12px" onclick="abreRank()">🏆 Ranking</button><button class="sq" style="width:auto;padding:0 12px" onclick="abreRoleta()">🎡 Roleta<i class="bdg" id="brl"></i></button><button class="sq" onclick="abreCorreio()">✉️<i class="bdg" id="bc"></i></button><button class="sq" style="width:auto;padding:0 12px" onclick="abreEventos()">🎪 Eventos</button><button class="sq" onclick="abreMissoes()">🎯</button><button class="sq" onclick="abreRegras()">📖</button><button class="sq" style="width:auto;padding:0 12px" onclick="abreSuporte()">🤖 Suporte</button><button class="sq" onclick="abreConfig()">⚙️</button><button class="sq sair" title="Sair da conta" onclick="pedeSair()">🚪</button><button class="sq" onclick="telaCheia(1)">⛶</button><small id="est"></small></div>
 </div>
@@ -418,7 +418,7 @@ mostraPainel('<h2>⚙️ Configurações</h2>'+
 function pedeSair(){if(confirm('Sair da conta? Você poderá entrar de novo com seu nome e senha.'))sairConta()}
 /* telas */
 function fsJogo(){var d=document,e=d.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,lk=function(){try{var o=screen.orientation;if(o&&o.lock)Promise.resolve(o.lock('landscape')).catch(function(){})}catch(x){}};try{if(!(d.fullscreenElement||d.webkitFullscreenElement)&&rq){Promise.resolve(rq.call(e)).then(lk).catch(function(){lk()})}else lk()}catch(x){}}
-function ir(t){if(prT&&t!=='amg'&&t!=='jogo')pararFila();document.body.classList.toggle('emjogo',t==='jogo');['login','cad','menu','amg','rk'].forEach(i=>$(i).classList.toggle('on',i===t));$('jogo').classList.toggle('on',t==='jogo');jogoOn=t==='jogo';if(jogoOn){setTimeout(ajusta,0);fsJogo()}}
+function ir(t){if(prOn)pararFila();document.body.classList.toggle('emjogo',t==='jogo');['login','cad','menu','amg','rk'].forEach(i=>$(i).classList.toggle('on',i===t));$('jogo').classList.toggle('on',t==='jogo');jogoOn=t==='jogo';if(jogoOn){setTimeout(ajusta,0);fsJogo()}}
 function entrar(){
   var campo=$('sala'),digitada=String(campo.value||'').trim().toLowerCase();
   if(!digitada){
@@ -532,15 +532,21 @@ function emoEnvia(i){$('emo').classList.remove('on');if(!sala||!EMO[i])return;if
 function bolha(t){var b=$('bolha');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(bolha.t);bolha.t=setTimeout(function(){b.classList.remove('on')},2800)}
 function revanche(){if(!on||!sala||!fim)return;revMeu=1;try{sala.emit('rev',{})}catch(e){}aviso(revDele?'Revanche aceita!':'Pedido de revanche enviado. Aguardando o amigo…',4000);var b=$('brev');if(b)b.style.background='#c98a00';revChk()}
 function revChk(){if(revMeu&&revDele){revMeu=revDele=0;var b=$('brev');if(b)b.style.background='';novaPartida()}}
-async function partidaRapida(){if(prT)return pararFila();if(!FB_URL)return toast('Partida rápida indisponível: servidor não configurado');if(sala||!P||!P.id)return;if(!P.tut)return tutorial(partidaRapida);$('prs').textContent='Conectando…';var p=await pjsPeer();if(!p){$('prs').textContent='';return toast('Online indisponível. Confira a internet e tente de novo.')}prAt=Date.now();prT=setInterval(filaTick,2500);$('bpr').textContent='✖ Cancelar busca';$('prs').textContent='Procurando adversário…';filaTick()}
-function pararFila(msg){clearInterval(prT);prT=0;var b=$('bpr');if(b)b.textContent='⚡ Partida rápida (adversário aleatório)';var s=$('prs');if(s)s.textContent=msg||'';try{if(FB_URL&&P&&P.id)fetch(fbU('fila/'+P.id),{method:'DELETE'}).catch(function(){})}catch(e){}}
-async function filaTick(){if(prBusy||!prT)return;if(sala||!P||!P.id)return pararFila();if(Date.now()-prAt>90000){pararFila();return toast('Ninguém encontrado agora. Tente de novo daqui a pouco.')}prBusy=1;
-try{var w=await fetch(fbU('fila/'+P.id),{method:'PUT',body:'{"ts":{".sv":"timestamp"}}'});if(!w.ok)throw 0;var r=await fetch(fbU('fila')),d=r.ok?await r.json():null;if(!d||!prT)return;
+var prOn=0,prN=0,prRel=0;
+function telaBusca(){var e=$('busca');if(e)return;e=document.createElement('div');e.id='busca';e.style.cssText='position:fixed;inset:0;z-index:9000;background:#08102af5;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;font-family:sans-serif';e.innerHTML='<div style="font-size:54px">🎱</div><b style="font-size:24px;color:#ffd45a">Partida Rápida</b><div id="bmsg" style="font-size:18px"></div><div id="btmp" style="font-size:30px;font-weight:bold">0:00</div><button type="button" id="bcan" style="padding:12px 28px;border:0;border-radius:24px;background:#ffd45a;color:#08102a;font:bold 16px sans-serif">✖ Cancelar busca</button>';document.body.appendChild(e);$('bcan').onclick=function(){pararFila()}}
+function msgBusca(t){var e=$('bmsg');if(e)e.textContent=t}
+async function partidaRapida(){if(prOn)return;if(!FB_URL)return toast('Partida rápida indisponível: servidor não configurado');if(sala||!P||!P.id)return;if(!P.tut)return tutorial(partidaRapida);
+prOn=1;var n=++prN;prAt=Date.now();telaBusca();msgBusca('Conectando…');clearInterval(prRel);prRel=setInterval(function(){var t=Math.floor((Date.now()-prAt)/1000),e=$('btmp');if(e)e.textContent=Math.floor(t/60)+':'+('0'+t%60).slice(-2)},500);
+var p=await pjsPeer();if(n!==prN||!prOn)return;if(!p){pararFila();return toast('Online indisponível. Confira a internet e tente de novo.')}
+prT=setInterval(filaTick,2500);msgBusca('Procurando outros jogadores…');filaTick()}
+function pararFila(){var estava=prOn;prOn=0;clearInterval(prT);prT=0;clearInterval(prRel);var e=$('busca');if(e)e.remove();if(!estava)return;try{if(FB_URL&&P&&P.id)fetch(fbU('fila/'+P.id),{method:'DELETE'}).catch(function(){})}catch(x){}}
+async function filaTick(){if(prBusy||!prT)return;if(sala||!P||!P.id)return pararFila();prBusy=1;
+try{var w=await fetch(fbU('fila/'+P.id),{method:'PUT',body:'{"ts":{".sv":"timestamp"}}'});if(!w.ok)throw w.status;var r=await fetch(fbU('fila')),d=r.ok?await r.json():null;if(!prT){fetch(fbU('fila/'+P.id),{method:'DELETE'}).catch(function(){});return}if(!d)throw r.status;msgBusca('Procurando outros jogadores…');
 var agora=0,k;for(k in d)if(d[k]&&+d[k].ts>agora)agora=+d[k].ts;
 var L=Object.keys(d).filter(function(x){return /^\d{6}$/.test(x)&&d[x]&&agora-(+d[x].ts)<12000}).sort(),i=L.indexOf(P.id);if(i<0||i%2===1)return;var par=L[i+1];if(!par)return;
-pararFila('Adversário encontrado!');fetch(fbU('fila/'+par),{method:'DELETE'}).catch(function(){});rapidaConecta(par)}
-catch(e){var s=$('prs');if(s&&prT)s.textContent='Sem conexão com o servidor. Tentando de novo…'}finally{prBusy=0}}
-async function rapidaConecta(id){toast('Adversário encontrado! Conectando…');var p=await pjsPeer();if(!p)return toast('Online indisponível. Tente de novo.');var r=pjsAdapter(null);r.out=id;pjsAd=r;r.attach(p.connect('elsgh-'+id,{reliable:true}));abreSala(r);setTimeout(function(){if(sala===r&&!r.theirs){toast('O adversário não respondeu. Tente de novo.');sairJogo()}},20000)}
+pararFila();fetch(fbU('fila/'+par),{method:'DELETE'}).catch(function(){});rapidaConecta(par)}
+catch(e){if(prT)msgBusca(e===401||e===403?'O servidor bloqueou a busca (erro '+e+'). Libere a pasta "fila" nas regras do Firebase.':'Sem conexão com o servidor. Tentando de novo…')}finally{prBusy=0}}
+async function rapidaConecta(id){toast('Adversário encontrado! Conectando…');var p=await pjsPeer();if(!p)return toast('Online indisponível. Tente de novo.');var r=pjsAdapter(null);r.out=id;r.meta={rapida:1};pjsAd=r;r.attach(p.connect('elsgh-'+id,{reliable:true,metadata:r.meta}));abreSala(r);setTimeout(function(){if(sala===r&&!r.theirs){toast('O adversário não respondeu. Procurando outro…');sairJogo();setTimeout(partidaRapida,400)}},20000)}
 /* recuperação da conta por Gmail ou WhatsApp */
 function normRec(v){v=String(v||'').trim();if(v.indexOf('@')>=0){v=v.toLowerCase();return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?{t:'email',v:v}:null}var d=v.replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return(d.length>=12&&d.length<=15)?{t:'whats',v:d}:null}
 function normGm(v){v=String(v||'').trim().toLowerCase();return /^[a-z0-9][a-z0-9._+-]{4,}@gmail\.com$/.test(v)?{t:'email',v:v}:null}
@@ -699,8 +705,8 @@ function pjsPeer(){if(pjsP)return pjsP;pjsP=new Promise(function(ok){
   if(!P){try{c.close()}catch(e){}return}
   if(sala&&pjsAd&&pjsAd.out&&!pjsAd.theirs&&c.peer==='elsgh-'+pjsAd.out){pjsAd.attach(c);pjsAd.recv(d);return}
   if(sala&&pjsAd&&!pjsAd.out&&!pjsAd.theirs&&pjsAd.last&&c.peer===pjsAd.last){pjsAd.attach(c);pjsAd.recv(d);return}
-  if(sala){try{c.close()}catch(e){}return}
-  var ad=pjsAdapter(c);pjsAd=ad;toast('Um amigo chamou você para jogar');abreSala(ad);ad.recv(d)})});
+  var rp=c.metadata&&c.metadata.rapida;if(sala||(rp&&!prOn)){try{c.close()}catch(e){}return}
+  var ad=pjsAdapter(c);pjsAd=ad;toast(rp?'Adversário encontrado!':'Um amigo chamou você para jogar');abreSala(ad);ad.recv(d)})});
  pr.on('error',function(e){var ty=e&&e.type||'';if(ty==='peer-unavailable'){pjsInfo='Amigo não está online agora (ou usa uma versão antiga do jogo)';if(pjsSendFail)pjsSendFail(String(e&&e.message||''));if(pjsAd)pjsAd.retry()}else if(ty==='unavailable-id')pjsInfo='Seu ID ainda está em uso. Feche o jogo em outras abas e aguarde alguns segundos.';else pjsInfo='Erro de conexão: '+(ty||e);if(!done){done=1;clearTimeout(t);ok(null)}});
  pr.on('call',function(c){if(!sala){try{c.close()}catch(e){}return}vzChega(c)});pr.on('disconnected',function(){pjsInfo='Reconectando…';try{pr.reconnect()}catch(x){}})})});
 pjsP.then(function(p){if(!p)pjsP=null});return pjsP}
@@ -719,7 +725,7 @@ function pjsAdapter(c){var ad={conn:null,H:{},PH:[],mine:{},theirs:null,dead:0,o
  on:function(k,f){(ad.H[k]=ad.H[k]||[]).push(f)},
  emit:function(k,d){ad.send({t:'e',k:k,d:d})},
  leave:function(){ad.dead=1;clearTimeout(ad.rt);try{if(ad.conn)ad.conn.close()}catch(e){}if(pjsAd===ad)pjsAd=null},
- retry:function(){if(ad.dead||!ad.out)return;clearTimeout(ad.rt);ad.rt=setTimeout(function(){if(ad.dead||ad.theirs)return;pjsPeer().then(function(p){if(p&&!ad.dead&&!ad.theirs)ad.attach(p.connect('elsgh-'+ad.out,{reliable:true}))})},3000)}};
+ retry:function(){if(ad.dead||!ad.out)return;clearTimeout(ad.rt);ad.rt=setTimeout(function(){if(ad.dead||ad.theirs)return;pjsPeer().then(function(p){if(p&&!ad.dead&&!ad.theirs)ad.attach(p.connect('elsgh-'+ad.out,{reliable:true,metadata:ad.meta}))})},3000)}};
  if(c)ad.attach(c);return ad}
 function iniciaPeer(){if(peerIni||!P||!P.id)return;peerIni=1;var go=function(){pjsPeer().then(function(p){if(p){entrega();if(!entT)entT=setInterval(entrega,10000)}else if(peerTent++<30){peerIni=0;setTimeout(iniciaPeer,10000)}})};go()}
 async function entrarOnline(a){toast('Conectando…');var r=null;try{r=window.claude&&await claude.use('room');if(r&&a){var x=[P.id,a.id].sort();r=await r.join('m-'+x[0]+'-'+x[1])}}catch(e){r=null}
