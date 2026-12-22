@@ -3713,8 +3713,8 @@ function supAdd(t,q){var l=$('supl');if(!l)return;var d=document.createElement('
 function abreSuporte(){mostraPainel('<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 8px"><button type="button" id="supv" onclick="supVoz()" style="padding:6px 10px;font-size:13px;white-space:nowrap"></button><h2 style="margin:0;font-size:19px;white-space:nowrap">🤖 IA EL SGH 👑<small style="display:block;font-size:11px;color:#fff">Sua assistente do jogo</small></h2><a id="supw" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#052e16;font-weight:800;padding:7px 10px;border-radius:12px;text-decoration:none;font-size:13px;white-space:nowrap">💬 Falar com o dono</a></div><div id="supl" style="height:clamp(90px,30vh,170px);overflow-y:auto;background:#0a1330;border:2px solid #2b4aa0;border-radius:12px;padding:6px;box-sizing:border-box"></div><div style="display:flex;gap:6px;margin-top:8px;align-items:stretch"><input id="supi" maxlength="200" autocomplete="off" placeholder="Escreva sua dúvida…" style="flex:1 1 auto;width:auto;min-width:0;text-align:left;padding:8px 10px;box-sizing:border-box"><button type="button" id="supb" onclick="supEnvia()" style="padding:8px 14px">Enviar</button></div>');
 supVozUI();var wa=$('supw');if(wa)wa.href=supWa();if(!SUPH.length)supAdd('Oi! Sou a IA do EL SGH SINUCA 8 BALL! Pergunte sobre regras, moedas, tacos, diamantes, amigos ou configurações. Toque em uma resposta para ouvir. 🎱');else SUPH.forEach(function(m){supAdd(m.content,m.role==='user')});
 var i=$('supi');if(i)i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();supEnvia()}})}
-function supEnvia(){var i=$('supi');if(!i||SUPB)return;var t=i.value.trim();if(!t)return;i.value='';SUPH.push({role:'user',content:t});SUPH=SUPH.slice(-10);supAdd(t,1);SUPB=1;var b=$('supb');if(b)b.disabled=true;var w=supAdd('Digitando…');
-var fim=function(msg){SUPB=0;var bb=$('supb');if(bb)bb.disabled=false;if(w&&w.parentNode)w.textContent=msg;var l=$('supl');if(l)l.scrollTop=l.scrollHeight;SUPH.push({role:'assistant',content:msg});if(SUPV)supFala(msg)};
+function supEnvia(){var i=$('supi');if(!i||SUPB)return;var t=i.value.trim();if(!t)return;i.value='';SUPH.push({role:'user',content:t});SUPH=SUPH.slice(-10);var au=window.SUPAU;window.SUPAU=0;supAdd((au?'🎤 ':'')+t,1);SUPB=1;var b=$('supb');if(b)b.disabled=true;var w=supAdd('Digitando…');
+var fim=function(msg){SUPB=0;var bb=$('supb');if(bb)bb.disabled=false;if(w&&w.parentNode)w.textContent=msg;var l=$('supl');if(l)l.scrollTop=l.scrollHeight;SUPH.push({role:'assistant',content:msg});if(au)supFala(msg)};
 var ct=new AbortController(),to=setTimeout(function(){ct.abort()},25000);
 fetch(PIXAPI+'suporte',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensagens:SUPH}),signal:ct.signal}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){clearTimeout(to);if(d&&d.resposta)fim(d.resposta);else fim(supLocal(t))}).catch(function(){clearTimeout(to);fim(supLocal(t))})}
 
@@ -4123,4 +4123,36 @@ var g=document.createElement('div');g.className='iaq';
 [['📘 Regras do Jogo','Quais são as regras do jogo?'],['👥 Amigos','Como adicionar amigo?'],['🪙 Moedas e Diamantes','Como ganhar moedas e diamantes?'],['⚙️ Configurações','Como mudar as configurações?'],['🎱 Tacos','Quanto custa o taco?'],['❓ Dúvidas Gerais','Preciso de ajuda no jogo']].forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[0];b.onclick=function(){i.value=q[1];supEnvia()};g.appendChild(b)});
 l.parentNode.insertBefore(g,l.nextSibling);
 var p=l.parentNode;p.style.background='linear-gradient(#0d1d52,#07102f)';p.style.border='2px solid #e8b93c';p.style.borderRadius='18px';
-var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(R){var m=document.createElement('button');m.type='button';m.textContent='🎤';m.setAttribute('aria-label','Falar a pergunta');m.onclick=function(){try{var r=new R();r.lang='pt-BR';r.onresult=function(e){i.value=e.results[0][0].transcript;supEnvia()};r.onerror=function(){toast('Não consegui ouvir. Digite a pergunta.')};r.start()}catch(e){toast('Microfone indisponível')}};i.parentNode.insertBefore(m,i)}}})()</script></body></html>
+var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(R){var m=document.createElement('button');m.type='button';m.textContent='🎤';m.setAttribute('aria-label','Falar a pergunta');m.onclick=function(){try{var r=new R();r.lang='pt-BR';r.onresult=function(e){i.value=e.results[0][0].transcript;supEnvia()};r.onerror=function(){toast('Não consegui ouvir. Digite a pergunta.')};r.start()}catch(e){toast('Microfone indisponível')}};i.parentNode.insertBefore(m,i)}}})()</script><style>#painel:has(#supl) .panelbox{background:linear-gradient(#10256a,#07123a)!important;border:2px solid #d9a93a!important;border-radius:16px!important;box-shadow:0 0 24px #1e5bff88!important;width:min(560px,96%)!important;max-width:96%!important;max-height:96%;overflow-y:auto;box-sizing:border-box;padding:10px!important}
+#painel:has(#supl) .fechar,#painel:has(#supl) #supv{display:none!important}
+#painel:has(#supl) h2{display:flex;align-items:center;gap:8px;margin-right:auto!important;color:#ffd35a!important;text-align:left}
+#painel:has(#supl) h2 svg{width:44px;height:50px}
+#painel .iax{margin:0!important;width:38px;height:38px;padding:0!important;border-radius:10px!important;background:#13265a!important;border:2px solid #8fa6e0!important;color:#fff!important}
+#supl>div:first-child{font-size:15px!important;border-radius:14px!important}
+#painel .iaq button{min-height:36px}
+#painel .iam{margin:0!important;padding:0 12px!important;background:#050b24!important;border:1px solid #3f6be0!important;border-radius:12px!important}
+#painel .iam.on{background:#c62835!important}
+#painel #supb{margin:0!important;background:linear-gradient(#ffd84d,#e6a300)!important;color:#1a1200!important;border-radius:12px!important;font-size:18px}
+</style>
+<script>(function(){var base=window.abreSuporte;if(!base)return;var rec=null;
+var ROBO='<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M20 14l3-12 9 7 9-7 3 12z" fill="#ffc93c"/><rect x="8" y="15" width="48" height="34" rx="17" fill="#eef4ff"/><rect x="14" y="22" width="36" height="21" rx="10" fill="#071233"/><circle cx="25" cy="32" r="4" fill="#4fd8ff"/><circle cx="39" cy="32" r="4" fill="#4fd8ff"/><rect x="3" y="25" width="7" height="14" rx="3" fill="#2d7bff"/><rect x="54" y="25" width="7" height="14" rx="3" fill="#2d7bff"/><path d="M18 72q0-20 14-20t14 20z" fill="#dce6fb"/></svg>';
+function para(){if(rec){var r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch(e){}}}
+var fp=window.fechaPainel;window.fechaPainel=function(){para();return fp.apply(this,arguments)};
+function ouvir(m,i){var S=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!S)return toast('Este navegador não entende áudio. Digite a pergunta.');
+if(rec){rec.stop();return}
+try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}
+var r=new S(),txt='';rec=r;r.lang='pt-BR';r.interimResults=true;
+r.onresult=function(e){txt='';for(var k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;i.value=txt};
+r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permita o microfone para mandar áudio');else if(e.error==='no-speech')toast('Não ouvi nada. Tente de novo.')};
+r.onend=function(){rec=null;m.classList.remove('on');i.placeholder='Digite sua pergunta…';if(txt.trim()&&i.isConnected){i.value=txt.slice(0,200);SUPAU=1;supEnvia()}};
+try{r.start();m.classList.add('on');i.value='';i.placeholder='Ouvindo… toque no microfone para enviar'}catch(e){rec=null}}
+window.abreSuporte=function(){para();base.apply(this,arguments);
+var i=$('supi'),l=$('supl'),b=$('supb');if(!i||!l||!b)return;
+var h=l.parentNode.querySelector('h2');h.innerHTML=ROBO+'<span>IA EL SGH<small>Sua assistente do jogo 👑</small></span>';
+var x=document.createElement('button');x.type='button';x.className='iax';x.textContent='✕';x.onclick=function(){fechaPainel()};h.parentNode.appendChild(x);
+var m=document.createElement('button');m.type='button';m.className='iam';m.textContent='🎤';m.setAttribute('aria-label','Mandar áudio');m.onclick=function(){ouvir(m,i)};i.parentNode.insertBefore(m,i);
+i.placeholder='Digite sua pergunta…';b.textContent='➤';b.setAttribute('aria-label','Enviar')};
+})();
+</script>
+</body></html>
