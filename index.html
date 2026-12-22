@@ -4017,4 +4017,28 @@ function apresenta(s){var o=document.getElementById('apr');if(o)o.remove();o=doc
 abreSala=function(r){var rapida=!!((r.meta&&r.meta.rapida)||prOn);as0(r);if(rapida&&sala===r)apresenta(r)};
 })();
 </script>
+<script>
+/* mesa realista: pintada uma única vez sobre a imagem da mesa (sem custo por quadro) */
+(function(){
+var aj0=ajusta,feita=null,chave_='';
+function ilumina(){var q=tbl.getContext('2d');if(!q)return;q.save();q.setTransform(1,0,0,1,0,0);
+ var W_=tbl.width,H_=tbl.height;
+ /* verniz na madeira */
+ var v=q.createLinearGradient(0,0,W_*.6,H_);v.addColorStop(0,'rgba(255,235,200,.14)');v.addColorStop(.35,'rgba(255,235,200,0)');v.addColorStop(1,'rgba(0,0,0,.22)');q.globalCompositeOperation='source-atop';q.fillStyle=v;q.fillRect(0,0,W_,H_);
+ var c=[pj(M,M,0),pj(W-M,M,0),pj(W-M,H-M,0),pj(M,H-M,0)];
+ function contorno(){q.beginPath();c.forEach(function(p,i){i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1])});q.closePath()}
+ contorno();q.clip();
+ var x0=c[0][0],x1=c[1][0],y0=c[0][1],y1=c[2][1],cw_=x1-x0,ch_=y1-y0;
+ /* fibras do pano */
+ if(CFG.g>0){var n=document.createElement('canvas');n.width=n.height=128;var g=n.getContext('2d'),d=g.createImageData(128,128);
+  for(var i=0;i<d.data.length;i+=4){var t=128+(Math.random()-.5)*150;d.data[i]=d.data[i+1]=d.data[i+2]=t;d.data[i+3]=255}g.putImageData(d,0,0);
+  q.globalCompositeOperation='soft-light';q.globalAlpha=.4;q.fillStyle=q.createPattern(n,'repeat');q.fillRect(0,0,W_,H_);q.globalAlpha=1}
+ /* três luminárias sobre a mesa */
+ q.globalCompositeOperation='soft-light';[.2,.5,.8].forEach(function(f){var x=x0+cw_*f,y=(y0+y1)/2,l=q.createRadialGradient(x,y,0,x,y,ch_*.75);l.addColorStop(0,'rgba(255,244,214,.75)');l.addColorStop(1,'rgba(255,244,214,0)');q.fillStyle=l;q.fillRect(0,0,W_,H_)});
+ /* sombra das tabelas no pano */
+ q.globalCompositeOperation='source-over';q.strokeStyle='rgba(0,0,0,.09)';for(var k=1;k<=5;k++){q.lineWidth=ch_*.018*k;contorno();q.stroke()}
+ q.restore()}
+ajusta=function(){aj0();if(tbl&&(tbl!==feita||ajK!==chave_)){feita=tbl;chave_=ajK;try{ilumina()}catch(e){}}};
+})();
+</script>
 </body></html>
