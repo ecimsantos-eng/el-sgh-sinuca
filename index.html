@@ -28,6 +28,7 @@ html body #menu::before,html body #login::before,html body #menu::after{display:
 html body #login.tela,html body #cad.tela{inset:auto;left:0;top:0;right:auto;bottom:auto;min-height:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);animation:none;padding:14px max(14px,env(safe-area-inset-bottom)) 14px max(14px,env(safe-area-inset-top));justify-content:center;gap:6px}
 html body.tclOn #login.tela,html body.tclOn #cad.tela{padding-bottom:178px;justify-content:flex-start}
 html body.tclOn .panel{padding-bottom:178px}
+html body.tclOn #amg.tela{padding-bottom:110px;overflow-y:auto}
 html body.tclOn #cad p,html body.tclOn #login p{display:none}
 html body.tclOn .panelbox{max-height:calc(100dvw - 190px)}
 #teclW{display:none;position:fixed;inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);z-index:10060;pointer-events:none}
@@ -1208,6 +1209,7 @@ if(ios&&!stand&&!vistoA){var d=document.createElement('div');d.id='a2hs';d.inner
 document.addEventListener('focusin',function(e){var t=e.target,p=t&&t.closest&&t.closest('#login,#cad');if(p&&/INPUT|TEXTAREA/.test(t.tagName))p.classList.add('kbd')});
 document.addEventListener('focusout',function(){setTimeout(function(){var f=document.activeElement;['login','cad'].forEach(function(i){if(!(f&&f.closest&&f.closest('#'+i)&&/INPUT|TEXTAREA/.test(f.tagName)))$(i).classList.remove('kbd')})},80)});
 
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='ida'){e.preventDefault();addAmigo()}});
 /* teclado próprio (deitado): o teclado do iPhone não gira, então no modo em pé o jogo mostra o seu */
 (function(){
 var TC={inp:null,m:'abc',sh:0,rep:0,rep2:0};
@@ -1226,13 +1228,13 @@ if(k==='<'){b.textContent='⌫';b.className='sp'}else if(k==='OK'){b.textContent
 r.appendChild(b)});T.appendChild(r)})}
 function tecla(k){if(k==='<')return apaga();if(k==='OK')return enter();if(k==='^'){TC.sh=TC.sh?0:1;return monta()}if(k==='#'){TC.m='sym';return monta()}if(k==='A'){TC.m='abc';return monta()}
 ins(TC.m==='abc'&&TC.sh?k.toUpperCase():k);if(TC.sh){TC.sh=0;monta()}}
-function mostra(t){TC.inp=t;var n=t.dataset.im==='numeric'||t.type==='tel'||t.type==='number';TC.m=n?'num1':'abc';TC.sh=0;monta();document.body.classList.add('tclOn');setTimeout(function(){try{t.scrollIntoView({block:'center',inline:'center'})}catch(x){}},60)}
+function mostra(t){TC.inp=t;var n=t.dataset.im==='numeric'||t.type==='tel'||t.type==='number';TC.m=n?'num1':'abc';TC.sh=0;monta();document.body.classList.add('tclOn');setTimeout(function(){var p=t.closest('.tela,.panel,.panelbox');if(p){var y=0,n=t;while(n&&n!==p){y+=n.offsetTop;n=n.offsetParent}p.scrollTop=Math.max(0,y-50)}scrollTo(0,0)},60)}
 function esconde(){document.body.classList.remove('tclOn');TC.inp=null}
 document.addEventListener('focusin',function(e){if(el(e.target)&&pt())mostra(e.target)});
 document.addEventListener('focusout',function(){setTimeout(function(){if(!el(document.activeElement))esconde()},140)});
 var T=$('tecl');['mousedown','touchstart'].forEach(function(n){T.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
 function achaBt(x,y){var bs=T.querySelectorAll('button'),best=null,bd=1e9,i,r,dx,dy,d;for(i=0;i<bs.length;i++){r=bs[i].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return bs[i];dx=x<r.left?r.left-x:(x>r.right?x-r.right:0);dy=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=bs[i]}}return bd<=10?best:null}
-T.addEventListener('pointerdown',function(e){var b=achaBt(e.clientX,e.clientY);if(!b)return;e.preventDefault();var k=b.dataset.k;tecla(k);clearInterval(TC.rep);clearTimeout(TC.rep2);if(k==='<'){TC.rep2=setTimeout(function(){TC.rep=setInterval(apaga,70)},420)}});
+T.addEventListener('pointerdown',function(e){var b=(e.target.closest&&e.target.closest('button'))||achaBt(e.clientX,e.clientY);if(!b)return;e.preventDefault();var k=b.dataset.k;tecla(k);clearInterval(TC.rep);clearTimeout(TC.rep2);if(k==='<'){TC.rep2=setTimeout(function(){TC.rep=setInterval(apaga,70)},420)}});
 ['pointerup','pointercancel','pointerleave'].forEach(function(n){T.addEventListener(n,function(){clearInterval(TC.rep);clearTimeout(TC.rep2)})});
 function some(){var i=TC.inp;return !i||!i.isConnected||!i.getClientRects().length||getComputedStyle(i).visibility==='hidden'||document.activeElement!==i}
 function fecha(){var i=TC.inp;esconde();if(i)try{i.blur()}catch(x){}}
