@@ -524,7 +524,7 @@ function evJoga(i){if(P&&!P.tut)return tutorial(function(){evJoga(i)});iaIni(EVL
 function evNota(f,n){if(!EVA||!ia||vez!==1)return;EVA.tac++;if(f)EVA.faltas++;if(!f&&n){EVA.seq+=n;EVA.max=Math.max(EVA.max,EVA.seq);if(jog===1)EVA.q=1}else EVA.seq=0}
 function evFim(w){if(!EVA||!ia)return;var a=EVA,e=EVL[a.i],t=e.tipo,ok=w===1&&(t==='t'?a.tac<=e.v:t==='f'?a.faltas<=e.v:t==='s'?a.max>=e.v:t==='q'?!!a.q:true);evZera(a.i);var novo=ok&&!(P.ev&&P.ev[a.i]);if(novo){P.ev=P.ev||{};P.ev[a.i]=1;ganha(e.r,0)}setTimeout(function(){toast(ok?'🎪 Evento vencido: '+e.nome+(novo?' (+'+e.r+' 🪙)':''):'🎪 Evento não cumprido: '+e.nome)},2500)}
 function jogarIA(){if(P&&!P.tut)return tutorial(jogarIA);mostraPainel('<h2>🤖 Contra o PC</h2><p style="text-align:center">Escolha a dificuldade</p><div style="text-align:center"><button onclick="iaIni(0)">😀 Fácil</button> <button onclick="iaIni(1)">😐 Médio</button> <button onclick="iaIni(2)">😈 Difícil</button> <button onclick="iaIni(3)">💀 Impossível</button></div><p style="text-align:center"><small>Cada vitória vale 30 🪙 no fácil, 60 no médio 100 no difícil e 200 no impossível.</small></p>')}
-function iaIni(n){EVA=null;iaNv=n;fechaPainel();ia=true;on=false;ir('jogo');iniciar();tocaVideo()}
+function iaIni(n){EVA=null;iaNv=n;fechaPainel();ia=true;on=false;ir('jogo');iniciar()}
 function caixa(){if(P.moedas<300)return toast('Moedas insuficientes');P.moedas-=300;var r=Math.random(),msg,g;if(r<.48){g=50+Math.floor(Math.random()*151);P.moedas+=g;msg='Você ganhou '+g+' moedas'}else if(r<.96){g=200+Math.floor(Math.random()*201);P.moedas+=g;msg='Você ganhou '+g+' moedas'}else{var fal=TACOS.filter(function(t){return P.tem.indexOf(t.id)<0&&t.preco<=3000});if(fal.length){var t=fal[Math.floor(Math.random()*fal.length)];P.tem.push(t.id);P.taco=t.id;msg='Taco novo: '+t.nome+'!'}else{P.moedas+=800;msg='Você ganhou 800 moedas'}}guarda();mostraEst();loja();toast('🎁 '+msg);conquistas()}
 var EMO=['👏','😂','😮','😎','😡','🙏','Boa jogada!','Que azar!','Boa sorte!','Vamos de novo?','Foi por pouco!','Calma que eu viro!'];
 function emoPainel(){var e=$('emo');if(!e||!on||!sala)return;if(e.classList.contains('on')){e.classList.remove('on');return}e.innerHTML='';EMO.forEach(function(t,i){var b=document.createElement('button');b.textContent=t;b.onclick=function(){emoEnvia(i)};e.appendChild(b)});e.classList.add('on')}
@@ -734,13 +734,14 @@ var v=document.createElement('video');v.src='convite.mp4';v.playsInline=true;v.s
 function bt(t,c){var b=document.createElement('button');b.textContent=t;b.style.cssText='position:absolute;'+c+';padding:12px 20px;border:0;border-radius:24px;background:#ffd45a;color:#08102a;font:bold 16px sans-serif';e.appendChild(b);return b}
 e.appendChild(v);
 var som=bt('🔊 Ativar som','left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))');som.style.display='none';som.onclick=function(){v.muted=false;som.style.display='none';v.play()};
-v.onended=fechaVideo;v.onerror=function(){fechaVideo();toast('Vídeo não carregou: confira se o convite.mp4 está no GitHub',8000)};document.body.appendChild(e);
-v.play().catch(function(){v.muted=true;som.style.display='';v.play().catch(fechaVideo)});
-setTimeout(function(){if(e.isConnected)fechaVideo()},9000)}
+var lim,falhou=function(){clearTimeout(lim);if(!e.isConnected)return;fechaVideo();toast('Vídeo não carregou: confira se o convite.mp4 está no GitHub',8000)};
+v.onended=fechaVideo;v.onerror=falhou;v.onplaying=function(){clearTimeout(lim);lim=setTimeout(function(){if(e.isConnected)fechaVideo()},9000)};document.body.appendChild(e);
+lim=setTimeout(falhou,15000);
+v.play().catch(function(){v.muted=true;som.style.display='';v.play().catch(function(){if(v.error)return falhou();var tp=bt('▶ Ver vídeo','left:50%;top:50%;transform:translate(-50%,-50%)');tp.onclick=function(){tp.remove();som.style.display='none';v.muted=false;v.play().catch(falhou)};clearTimeout(lim);lim=setTimeout(fechaVideo,15000)})})}
 function abreSala(r){carregando(0);sala=r;presK='';opp=null;meu=0;ia=false;on=true;esp=true;ir('jogo');iniciar();novaPartida();
 r.presence({on:1,t:Date.now()+Math.random(),nome:P.nome,nv:P.nivel,m:P.moedas,v:(est().v||0),d:(est().d||0),foto:P.foto||''});
 r.onPeers(c=>{papel();if(c.left.some(x=>!x.isMe))iniciaAus();if(c.joined.some(x=>!x.isMe))cancelaAus();if(meu===1&&!movendo&&c.joined.some(x=>!x.isMe))sync();if(apLock&&!fim&&c.left.some(x=>!x.isMe)){var s_=sala;setTimeout(function(){if(sala===s_&&apLock&&!fim&&!opp)apPaga(1)},30000)}});
-if(Date.now()<vidAte){vidAte=0;tocaVideo(r)}
+vidAte=0;
 r.on('saiu',m=>{if(!m.isMe&&apLock&&!fim)apPaga(1)});
 r.on('tiro',m=>{var d=m.data;if(m.isMe||movendo||fim||!d||typeof d.a!=='number'||typeof d.f!=='number')return;var B=bolas;ang=d.a;pot=Math.max(0,Math.min(100,(d.f-2)/26*100));lunge=Date.now();lungeP=pot*.9;setTimeout(function(){lunge=0;pot=0;if(bolas===B&&!fim)bate(d.a,Math.min(30,d.f),+d.sx||0,+d.sy||0)},95)});
 r.on('mira',m=>{var d=m.data;if(m.isMe||movendo||fim||lunge||vez===meu||!d||typeof d.a!=='number'||typeof d.p!=='number')return;ang=d.a;pot=Math.max(0,Math.min(100,d.p))});
@@ -3824,7 +3825,7 @@ setInterval(volta,300);addEventListener('orientationchange',function(){setTimeou
 </style>
 <script>
 /* tela VS antes da partida */
-(function(){var t=0;
+(function(){var t=0,vt=0;
 function fecha(){clearInterval(t);var v=document.getElementById('vs');if(v)v.remove()}
 function abre(){fecha();if(!P)return;var v=document.createElement('div');v.id='vs';
 v.innerHTML='<div class="l"><div class="j"><div class="a"></div><span></span><small></small></div><b class="v">VS</b><div class="j"><div class="a"></div><span></span><small></small></div></div><div></div><button type="button">Ver a mesa</button>';
@@ -3833,7 +3834,7 @@ function ve(){if(!jogoOn)return fecha();var a=inf(on&&meu===2?2:1),b=inf(on&&meu
 if(chave!==visto){visto=chave;[a,b].forEach(function(p,i){setAv(js[i].children[0],p.nome,p.foto,p.cor);js[i].children[1].textContent=p.nome;js[i].children[2].textContent=p.nv==null?'':'Nv '+p.nv+'  🪙 '+p.m});msg.textContent=esp_?'Procurando adversário…':'Boa sorte!'}
 if(!esp_){pronto=pronto||Date.now();if(Date.now()-pronto>2200)fecha()}}
 t=setInterval(ve,200);ve()}
-var ir0=ir;ir=function(x){var antes=jogoOn,r=ir0.apply(this,arguments);if(x==='jogo'&&!antes)setTimeout(abre,60);else if(x!=='jogo')fecha();return r}})();
+var ir0=ir;ir=function(x){var antes=jogoOn,r=ir0.apply(this,arguments);if(x==='jogo'&&!antes){setTimeout(abre,60);clearInterval(vt);vt=setInterval(function(){if(!jogoOn)return clearInterval(vt);if(!on||opp){clearInterval(vt);tocaVideo()}},250)}else if(x!=='jogo'){clearInterval(vt);fecha();fechaVideo()}return r}})();
 </script>
 <style>
 /* menu renovado */
