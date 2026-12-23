@@ -733,7 +733,7 @@ id=ausI=setInterval(function(){if(sala!==s_||fim){cancelaAus();return}var ag=Dat
 if(t>0){aviso('Sem sinal do seu amigo. Aguardando '+t+'s',1200);return}if(vendo)return;vendo=true;
 testa().then(function(){if(ausI!==id||sala!==s_||fim)return;cancelaAus();if(cai)caiuEu();else venceAus()})},500)}
 function caiuEu(){if(!sala||fim)return;var s_=sala;if(apLock)apPaga(0);fim=true;hud();aviso('Sua conexão caiu. Partida encerrada sem vitória.',4000);setTimeout(function(){if(sala===s_){sairJogo();abreAmigos()}},3500)}
-function venceAus(){if(!sala||fim||!meu)return;var s_=sala;if(apLock)apPaga(1);fim=true;gan=meu;registra(meu);hud();aviso('Seu amigo não voltou em 20s. Você venceu!',4000);setTimeout(function(){if(sala===s_){sairJogo();abreAmigos()}},3500)}
+function venceAus(){if(!sala||fim||!meu)return;var s_=sala;s_.wo=1;if(apLock)apPaga(1);fim=true;gan=meu;registra(meu);hud();aviso('Seu amigo não voltou em 20s. Você venceu!',4000);setTimeout(function(){if(sala===s_){sairJogo();abreAmigos()}},3500)}
 function presoNaPartida(){return !!(on&&sala&&!fim&&opp)}
 addEventListener('beforeunload',function(e){if(presoNaPartida()){e.preventDefault();e.returnValue=''}});
 addEventListener('popstate',function(){if(presoNaPartida()){history.pushState({jogo:1},'');aviso('Termine a partida antes de sair!',3000)}});
@@ -811,7 +811,7 @@ vidAte=0;
 r.on('saiu',m=>{if(!m.isMe&&apLock&&!fim)apPaga(1)});
 r.on('tiro',m=>{var d=m.data;if(!m.isMe&&movendo){if(pendE){aplica(pendE);pendE=null}else for(var z=0;movendo&&z<3000;z++)passo()}if(m.isMe||movendo||fim||!d||typeof d.a!=='number'||typeof d.f!=='number')return;var B=bolas;miraAlvo=null;ang=d.a;pot=Math.max(0,Math.min(100,(d.f-2)/26*100));lunge=Date.now();lungeP=pot*.9;setTimeout(function(){lunge=0;pot=0;if(pendE){aplica(pendE);pendE=null;return}if(bolas===B&&!fim){if(typeof d.x==='number'&&typeof d.y==='number'){B[0].x=d.x;B[0].y=d.y}}if(bolas===B&&!fim)bate(d.a,Math.min(30,d.f),+d.sx||0,+d.sy||0)},95)});
 r.on('mira',m=>{var d=m.data;if(m.isMe||movendo||fim||lunge||vez===meu||!d||typeof d.a!=='number'||typeof d.p!=='number')return;miraAlvo={a:d.a,p:Math.max(0,Math.min(100,d.p))}});
-r.on('estado',m=>{var d=m.data;if(m.isMe||!d||!d.b||d.q<=aplic||d.q<jog||(d.f&&fim))return;aplic=jog=d.q;if(movendo||lunge)pendE=d;else aplica(d)});
+r.on('estado',m=>{var d=m.data;if(r.wo||m.isMe||!d||!d.b||d.q<=aplic||d.q<jog||(d.f&&fim))return;aplic=jog=d.q;if(movendo||lunge)pendE=d;else aplica(d)});
 r.on('nova',m=>{if(!m.isMe){if(apLock&&!fim)apPaga(1);novaPartida()}});r.on('emo',m=>{if(m.isMe)return;var i=+(m.data&&m.data.i);if(!(i>=0&&i<EMO.length)||Date.now()-emoRx<700)return;emoRx=Date.now();bolha((opp?opp.nome:'Amigo')+': '+EMO[i])});r.on('rev',m=>{if(m.isMe)return;revDele=1;aviso('Seu amigo quer revanche! Toque em 🔁',6000);revChk()})}
 function papel(){var p=sala.peers().filter(x=>x.kind==='viewer'&&x.presence&&x.presence.on).sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1));var i=p.findIndex(x=>x.isMe&&x.sameTab),o=p.find(x=>!x.isMe);meu=(i>=0&&i<2)?i+1:0;esp=p.length<2;var q=o&&o.presence;opp=q?{id:String(q.id||'').slice(0,20),nome:String(q.nome||'Amigo').slice(0,14),nv:+q.nv||1,m:+q.m||0,ap:+q.ap||0,v:+q.v||0,d:+q.d||0,foto:fotoOk(q.foto)}:null;if(opp&&opp.ap&&!apQuer&&!apLock&&!papel.n){papel.n=1;aviso('Seu amigo quer apostar 50 moedas. Toque em 💰 para aceitar',6000)}if(!opp||!opp.ap)papel.n=0;hud()}
 function sync(){if(!sala)return;var d={w:gan,q:jog,v:vez,g:grupos,f:fim,h:mao,b:bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0])};sala.emit('estado',d);var B=bolas;setTimeout(()=>{if(sala&&bolas===B)sala.emit('estado',d)},1500)}
@@ -834,6 +834,15 @@ var nPassos=0;
 function bate(a,f,sx,sy){nPassos=0;bolas.forEach(q=>{q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100;q.vx=q.vy=q.sx=q.sy=0});var b=bolas[0];quebra=bolas.some(q=>q.n===1&&!q.dentro&&Math.abs(q.x-W*.68)<.1&&Math.abs(q.y-H/2)<.1);if(on&&apQuer&&opp&&opp.ap&&!apLock){apLock=1;P.ap=1;guarda();apUi()}b.dx=arred(Math.cos(a));b.dy=arred(Math.sin(a));b.vx=b.dx*f;b.vy=b.dy*f;b.v0=f;b.sx=sx;b.sy=sy;jog++;movendo=true;pendE=null;tmov=Date.now();pk=[];prim=null;tri=false;mao=false;sTaco(f,b.x)}
 function disparar(){if(!minhaVez()||pot<6)return setPot(0);var f=2+pot/100*26,a=ang,sx=spin.x,sy=spin.y;lunge=Date.now();lungeP=pot*.9;var B=bolas;setTimeout(()=>{lunge=0;if(B!==bolas||fim||!jogoOn)return setPot(0);if(sala)sala.emit('tiro',{a:a,f:f,sx:sx,sy:sy,x:bolas[0].x,y:bolas[0].y});bate(a,f,sx,sy);setPot(0)},95)}
 function setPot(v){pot=v;$('pmk').style.top='calc((100% - 22px) * '+v/100+')'}
+/* ficou 30s ou mais fora: o amigo já venceu, então a partida acaba aqui também */
+var foraEm=0,foraSala=null,foraMeu=0;
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){foraSala=on&&sala&&!fim&&meu&&opp?sala:null;foraEm=Date.now();foraMeu=meu;return}
+ var s_=foraSala;foraSala=null;if(!s_||sala!==s_||fim||Date.now()-foraEm<30000)return;
+ s_.wo=1;cancelaAus();movendo=false;meu=foraMeu;fim=true;gan=meu===1?2:1;registra(gan);hud();aviso('Você ficou mais de 30s fora. Seu amigo venceu.',4000);
+ setTimeout(function(){if(sala===s_){sairJogo();abreAmigos()}},3500)});
+/* voltou do segundo plano: termina na hora a tacada que ficou parada */
+document.addEventListener('visibilitychange',function(){if(document.hidden||!on||!movendo)return;for(var z=0;movendo&&z<3000;z++)passo()});
 /* física */
 var tri=false;function RC(h){return .93-Math.min(.12,h*.004)}
 function parede(b,np){var lo=np?M-R:M+R,hx=np?W-M+R:W-M-R,ly=lo,hy=np?H-M+R:H-M-R,h=0;
@@ -842,7 +851,7 @@ if(b.y<ly){b.y=ly;if(b.vy<0){h=-b.vy;b.vy=h*RC(h);b.vx-=ef(b,h)}}else if(b.y>hy)
 if(h>.6){if(prim!==null)tri=1;sTab(h,b.x)}}
 function ef(b,h){var e=(b.sx||0)*h*.14;b.sx=(b.sx||0)*.6;return e}
 function passo(){for(var s=0;s<8;s++)for(var i=0;i<bolas.length;i++){var b=bolas[i];if(b.dentro)continue;b.x+=b.vx/8;b.y+=b.vy/8;var np=false;
-for(var c=0;c<6;c++){var dx=b.x-CAC[c][0],dy=b.y-CAC[c][1],pr=CAC[c][2],q=dx*dx+dy*dy;var dq=Math.sqrt(q),vv=b.vx*b.vx+b.vy*b.vy;if(q<pr*pr){b.dentro=1;b.qx=b.vx;b.qy=b.vy;b.pr=pr;b.vx=b.vy=0;b.px=CAC[c][0];b.py=CAC[c][1];b.t=Date.now();pk.push(b.n);try{torcida(1)}catch(e){}sCac(b.x,Math.hypot(b.qx,b.qy));vib(45);break}if(q<(pr+28)*(pr+28))np=true;}
+for(var c=0;c<6;c++){var dx=b.x-CAC[c][0],dy=b.y-CAC[c][1],pr=CAC[c][2],q=dx*dx+dy*dy;var dq=Math.sqrt(q),vv=b.vx*b.vx+b.vy*b.vy;if(q<pr*pr||(q<(pr+28)*(pr+28)&&(b.x<M+6||b.x>W-M-6||b.y<M+6||b.y>H-M-6))){b.dentro=1;b.qx=b.vx;b.qy=b.vy;b.pr=pr;b.vx=b.vy=0;b.px=CAC[c][0];b.py=CAC[c][1];b.t=Date.now();pk.push(b.n);try{torcida(1)}catch(e){}sCac(b.x,Math.hypot(b.qx,b.qy));vib(45);break}if(q<(pr+28)*(pr+28))np=true;}
 if(b.dentro)continue;for(var kk=0;kk<KN.length;kk++){var kx=b.x-KN[kk][0],ky=b.y-KN[kk][1],k2=kx*kx+ky*ky,km=R+KR;if(k2<km*km&&k2>1e-4){var kd=Math.sqrt(k2),kux=kx/kd,kuy=ky/kd,kvn=b.vx*kux+b.vy*kuy;b.x=KN[kk][0]+kux*km;b.y=KN[kk][1]+kuy*km;if(kvn<0){var kj=1.55*kvn;b.vx-=kj*kux;b.vy-=kj*kuy;var kvt=b.vx*-kuy+b.vy*kux;b.vx+=kvt*.07*kuy;b.vy-=kvt*.07*kux;if(-kvn>.6){if(prim!==null)tri=1;sTab(-kvn*.8,b.x)}}}}
 parede(b,np);
 for(var j=i+1;j<bolas.length;j++){var o=bolas[j];if(o.dentro)continue;var ax=o.x-b.x,ay=o.y-b.y,d2=ax*ax+ay*ay;if(d2<4*R*R&&d2>0){var d=Math.sqrt(d2),nx=ax/d,ny=ay/d,p=(b.vx-o.vx)*nx+(b.vy-o.vy)*ny;if(prim===null&&(b.n===0||o.n===0))prim=b.n===0?o.n:b.n;
