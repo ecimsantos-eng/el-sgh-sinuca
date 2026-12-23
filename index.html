@@ -4913,6 +4913,10 @@ function cai(){if(caindo||!logado())return;caindo=true;
 function confere(falhas){if(document.hidden||!logado())return;testa().then(function(tem){if(tem||document.hidden)return;
  if(navigator.onLine===false||falhas>=1)cai();else setTimeout(function(){confere(falhas+1)},2000)})}
 document.addEventListener('visibilitychange',function(){if(document.hidden){saiu=true;return}if(saiu){saiu=false;confere(0)}});
+/* desligou a internet sem sair do jogo (central de controle): cai em poucos segundos; numa partida, só ao sair dela */
+var semRede=0;
+setInterval(function(){if(navigator.onLine!==false||document.hidden||!logado()){semRede=0;return}
+ if(++semRede>=2&&!$('jogo').classList.contains('on'))cai()},1000);
 setInterval(function(){if($('login').classList.contains('on')&&!document.hidden)verifica()},5000);
 verifica();
 })();
