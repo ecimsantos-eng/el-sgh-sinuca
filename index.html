@@ -306,7 +306,7 @@ var t0=Date.now(),iv=setInterval(function(){var b=document.getElementById('spb')
 </div>
 <div id="rk" class="tela" style="justify-content:flex-start;padding-top:20px"><div class="ah"><button onclick="ir('menu')">◀ Voltar</button><b>🏆 Ranking</b><button class="sq" onclick="abreRank()">↻</button></div><div class="ah"><button id="rkm" onclick="rkModo('m')">🪙 Moedas</button><button id="rkv" onclick="rkModo('v')">🏅 Vitórias online</button></div><small id="rks" style="color:#ffd45a"></small><div id="rkl" style="width:min(440px,100%)"></div></div>
 <div id="amg" class="tela" style="justify-content:flex-start;padding-top:20px"><div class="ah"><button onclick="ir('menu')">◀ Voltar</button><b>1 contra 1</b><button class="sq" onclick="abreCorreio()">✉️<i class="bdg" id="bc2"></i></button><small id="meuid"></small></div><div id="fl"></div><small id="cstat" style="color:#ffd45a"></small><div class="ah"><button id="bpr" onclick="partidaRapida()">⚡ Partida rápida (adversário aleatório)</button></div><small id="prs" style="color:#ffd45a"></small><div class="ah"><input id="ida" placeholder="ID do amigo (6 números)" inputmode="numeric" maxlength="6" style="flex:1"><button onclick="addAmigo()">Enviar pedido</button></div><small>O pedido chega no Correio (✉️) do seu amigo quando ele estiver online. Se não estiver, o jogo tenta de novo sozinho.</small></div>
-<div id="lojaw"><div id="caixa"><h3 style="margin:4px">Loja de tacos</h3><div id="itens"></div><button onclick="$('lojaw').classList.remove('on')">Fechar</button></div></div>
+<div id="lojaw"><div id="caixa"><h3>🛒 Loja</h3><button class="lx" aria-label="Fechar" onclick="$('lojaw').classList.remove('on')">✕</button><nav id="ljN"></nav><div class="lm"><nav id="ljL"></nav><div id="itens"></div></div></div></div>
 <div id="painel" class="panel"><div class="panelbox"><div id="painelconteudo"></div><button class="fechar" onclick="fechaPainel()">Fechar</button></div></div>
 <div id="rolw" class="panel"><div id="rolbox"><div id="rolWrap"><div id="rolpin"></div><canvas id="rolc"></canvas><button type="button" id="rolgo" onclick="giraRoleta()">GIRAR</button></div><div id="rolR"><div class="rolt">GIRE<br>E GANHE</div><div id="rolspin"></div><div id="rolinfo"></div><button type="button" class="fechar" onclick="fechaRoleta()">Fechar</button></div></div></div>
 <div id="toast"></div>
@@ -412,7 +412,14 @@ if(m>=430)h+='<u style="-webkit-mask-image:url('+u+');mask-image:url('+u+');anim
 for(var i=0,n=m>=600?9:m>=540?5:0;i<n;i++)h+='<s style="left:'+(48+i*(48/n))+'%;top:'+(i%2?60:-25)+'%;animation-delay:'+(i*.27)+'s">✦</s>';
 return h+'</span>'}
 (function(){var e=document.createElement('style');e.textContent='.tq{position:relative;display:block;flex:0 0 100%;filter:drop-shadow(0 3px 3px #000a)}.tq img{display:block;width:100%}.tq u{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:linear-gradient(105deg,#0000 42%,#fffd 50%,#0000 58%) 0 0/250% 100% no-repeat;animation:tqb linear infinite}.tq.tp img{animation:tqg 1.6s ease-in-out infinite}.tq s{position:absolute;text-decoration:none;color:#fff;font-size:11px;text-shadow:0 0 6px var(--g);animation:tqs 1.5s infinite;opacity:0}@keyframes tqb{from{background-position:150% 0}to{background-position:-60% 0}}@keyframes tqg{50%{filter:drop-shadow(0 0 7px var(--g))}}@keyframes tqs{50%{opacity:1;transform:scale(1.4)}}';document.head.appendChild(e)})();
-function loja(){if(!P)carrega();var h='';TACOS.slice().sort((a,b)=>(a.dm?1e6+a.dm:a.preco)-(b.dm?1e6+b.dm:b.preco)).forEach(t=>{var tem=P.tem.indexOf(t.id)>=0;h+='<div class="it" style="flex-wrap:wrap">'+tacoHtml(t)+'<b>'+t.nome+'</b><small>mira '+t.mira+'</small><button onclick="'+(tem?'equipa':(t.dm?'compraDmTaco':'compra'))+'('+t.id+')">'+(P.taco===t.id?'Equipado':tem?'Equipar':(t.dm?t.dm+' 💎':t.preco+' 🪙'))+'</button></div>'});h+='<div class="it"><i style="width:80px;text-align:center;font-size:22px">🎁</i><b>Caixa surpresa</b><small>prêmio aleatório</small><button onclick="caixa()">300 🪙</button></div>';$('itens').innerHTML=h;$('lojaw').classList.add('on')}
+var ljA='t';
+function lojaAba(a){ljA=a;loja()}
+function loja(){if(!P)carrega();var A=[['t','🥢','Tacos'],['a','💍','Anéis'],['s','🥤','Sucos'],['m','🎱','Mesas'],['v','👤','Avatares']],h='';
+var nav=A.map(a=>'<button class="'+(a[0]===ljA?'on':'')+'" onclick="lojaAba(\''+a[0]+'\')"><i>'+a[1]+'</i>'+a[2]+'</button>').join('');
+if(ljA==='t'){TACOS.slice().sort((a,b)=>(a.dm?1e6+a.dm:a.preco)-(b.dm?1e6+b.dm:b.preco)).forEach(t=>{var tem=P.tem.indexOf(t.id)>=0,eq=P.taco===t.id;h+='<div class="lc"><b>'+t.nome+'</b><div class="lv"><img alt="" src="'+tacoImg(t)+'"></div><small>⌖ mira '+t.mira+'</small><button class="'+(eq?'eq':'')+'" onclick="'+(tem?'equipa':(t.dm?'compraDmTaco':'compra'))+'('+t.id+')">'+(eq?'✅ Equipado':tem?'Equipar':(t.dm?t.dm+' 💎':'🪙 '+t.preco))+'</button></div>'});h+='<div class="lc"><b>Caixa surpresa</b><div class="lv lg_">🎁</div><small>prêmio aleatório</small><button onclick="caixa()">🪙 300</button></div>'}
+else if(ljA==='m'){['Azul','Verde','Roxa','Vermelha'].forEach((n,k)=>{h+='<div class="lc"><b>Mesa '+n+'</b><div class="lv"><span style="background:'+PANOS[k][1]+'"></span></div><small>grátis</small><button class="'+(CFG.p===k?'eq':'')+'" onclick="setOpt(\'p\','+k+');loja()">'+(CFG.p===k?'✅ Equipada':'Equipar')+'</button></div>'})}
+else h='<p class="lbv">Em breve.</p>';
+var it=$('itens'),x=it.dataset.a===ljA?it.scrollLeft:0;$('ljN').innerHTML=nav;$('ljL').innerHTML=nav;it.innerHTML=h;it.dataset.a=ljA;it.scrollLeft=x;$('lojaw').classList.add('on')}
 function compra(i){var t=TACOS[i];if(P.moedas<t.preco)return toast('Moedas insuficientes');P.moedas-=t.preco;P.tem.push(i);P.taco=i;guarda();mostraEst();loja();toast(t.nome+' comprado!');conquistas()}
 function equipa(i){P.taco=i;guarda();mostraEst();loja()}
 function registra(w){if(!w||(on&&!meu))return;try{regMis(w)}catch(er){}try{evFim(w)}catch(er){}var e=est(),g=0,x=0;if(ia){if(w===1){e.cv=(e.cv||0)+1;g=[30,60,100,200][iaNv];x=[12,25,40,60][iaNv]}else{e.cd=(e.cd||0)+1;g=10;x=8}}else if(on){if(w===meu){e.v=(e.v||0)+1;g=100;x=40}else{e.d=(e.d||0)+1;g=20;x=15}}else{e['l'+w]=(e['l'+w]||0)+1;g=50;x=20}if(ia||on){e.sw=(ia?w===1:w===meu)?(e.sw||0)+1:0}P.est=e;if(on&&sala)try{sala.presence({v:e.v||0,d:e.d||0})}catch(er){}var ap=0;if(on&&apLock){ap=w===meu?50:-50;apLock=0;P.ap=0;apQuer=0}var up=ganha(g+ap,x);if(ap&&sala)try{sala.presence({m:P.moedas,ap:0})}catch(er){}setTimeout(()=>{aviso('+'+g+' moedas, +'+x+' XP'+(up?' | Nível '+up+'!':'')+(ap>0?' | Aposta ganha: +50 (pote de 100)':ap<0?' | Aposta perdida: -50':''),4500);if($('pm'))$('pm').textContent=P.moedas;hud()},2200)}
@@ -543,7 +550,7 @@ function tutFim(){if(P){P.tut=1;guarda()}fechaPainel();var f=tutNx;tutNx=null;if
 var EVA=null,EVL=(function(){var l=[],T=[['w','Vença a partida',[0,0,0,0]],['t','Vença em até # tacadas suas',[30,24,18,14]],['f','Vença com no máximo # falta(s)',[3,2,1,0]],['s','Vença encaçapando # bolas seguidas',[2,3,4,5]],['r','Vença com # s por tacada',[25,18,12,8]],['q','Encaçape na sua quebra e vença',[0,0,0,0]]],
 N=['Estreia','Desafio do Bar','Copa Bronze','Mestre da Mesa','Tiro Certo','Mão Leve','Precisão','Poucos Golpes','Jogo Limpo','Disciplina','Fair Play','Sem Erros','Embalo','Sequência','Em Chamas','Imparável','Relógio','Pressa','Relâmpago','Um Piscar','Quebra de Sorte','Estouro','Abertura Forte','Lenda EL SGH'];
 for(var i=0;i<24;i++){var k=i/4|0,n=i%4,t=T[k],d=k===5?Math.min(2,n):[0,1,1,2][n];l.push({nome:N[i],tipo:t[0],v:t[2][n],d:d,texto:t[1].replace('#',t[2][n]),r:100+i*25})}return l})();
-function evZera(i){EVA={i:i,tac:0,faltas:0,seq:0,max:0,q:0,s:EVL[i].tipo==='r'?EVL[i].v:30}}
+function evZera(i){EVA={i:i,tac:0,faltas:0,seq:0,max:0,q:0,s:EVL[i].tipo==='r'?EVL[i].v:50}}
 function abreEventos(){if(!P)carrega();var f=P.ev||{},h='<h2>🎪 Eventos ('+Object.keys(f).length+'/'+EVL.length+')</h2>';EVL.forEach(function(e,i){h+='<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;padding:8px;background:#0005;border-radius:8px"><span><b>'+(f[i]?'✅ ':'')+e.nome+'</b><br><small>'+e.texto+' · '+['Fácil','Médio','Difícil'][e.d]+' · '+(f[i]?'prêmio já recebido':'+'+e.r+' 🪙')+'</small></span><button onclick="evJoga('+i+')">Jogar</button></div>'});mostraPainel(h)}
 function evJoga(i){if(P&&!P.tut)return tutorial(function(){evJoga(i)});iaIni(EVL[i].d);evZera(i);chave=''}
 function evNota(f,n){if(!EVA||!ia||vez!==1)return;EVA.tac++;if(f)EVA.faltas++;if(!f&&n){EVA.seq+=n;EVA.max=Math.max(EVA.max,EVA.seq);if(jog===1)EVA.q=1}else EVA.seq=0}
@@ -811,7 +818,7 @@ vez=ia&&iaNv===3?2:1;revMeu=revDele=0;grupos={1:null,2:null};movendo=fim=mao=fal
 function minhaVez(){return !movendo&&!fim&&!lunge&&!bolas[0].dentro&&!(ia&&vez===2)&&!(on&&(vez!==meu||esp))}
 function bate(a,f,sx,sy){var b=bolas[0];quebra=bolas.some(q=>q.n===1&&!q.dentro&&Math.abs(q.x-W*.68)<.1&&Math.abs(q.y-H/2)<.1);if(on&&apQuer&&opp&&opp.ap&&!apLock){apLock=1;P.ap=1;guarda();apUi()}b.vx=Math.cos(a)*f;b.vy=Math.sin(a)*f;b.dx=Math.cos(a);b.dy=Math.sin(a);b.v0=f;b.sx=sx;b.sy=sy;jog++;movendo=true;pendE=null;tmov=Date.now();pk=[];prim=null;tri=false;mao=false;sTaco(f,b.x)}
 function disparar(){if(!minhaVez()||pot<6)return setPot(0);var f=2+pot/100*26,a=ang,sx=spin.x,sy=spin.y;lunge=Date.now();lungeP=pot*.9;var B=bolas;setTimeout(()=>{lunge=0;if(B!==bolas||fim||!jogoOn)return setPot(0);if(sala)sala.emit('tiro',{a:a,f:f,sx:sx,sy:sy,x:bolas[0].x,y:bolas[0].y});bate(a,f,sx,sy);setPot(0)},95)}
-function setPot(v){pot=v;$('pmk').style.height=(100-v)+'%'}
+function setPot(v){pot=v;$('pmk').style.top='calc((100% - 32px) * '+v/100+')'}
 /* física */
 var tri=false;function RC(h){return .93-Math.min(.12,h*.004)}
 function parede(b,np){var lo=np?M-R:M+R,hx=np?W-M+R:W-M-R,ly=lo,hy=np?H-M+R:H-M-R,h=0;
@@ -841,7 +848,7 @@ var cont=!f&&(quebra?o8||fez.length>0:g&&fez.some(n=>gr(n)===g));
 if(br.dentro){br.dentro=0;br.x=W*.27;br.y=H/2;br.vx=br.vy=br.sx=br.sy=0;separa()}
 if(f||!cont)vez=o;mao=!!f&&!(ia&&vez===2);
 aviso(f?m+nm(vez)+' com a bola na mão':cont?'Boa! '+nm(vez)+' joga de novo':'Vez de '+nm(vez));hud()}
-function relogio(){fimAuto();var t=$('tm');if(fim||movendo||lunge||bolas[0].dentro||(ia&&vez===2)||(on&&esp)){chave='';t.textContent='';return}var k=jog+'-'+vez;if(k!==chave){chave=k;prazo=Date.now()+(ia&&EVA?EVA.s:30)*1000}var s=Math.max(0,Math.ceil((prazo-Date.now())/1000));t.textContent=s;t.style.color=s<=5?'#ff5a4a':'#f2b91c';if(Date.now()>=prazo&&!(on&&vez!==meu)){vez=vez===1?2:1;jog++;chave='';mao=!(ia&&vez===2);aviso('Tempo esgotado! Vez de '+nm(vez));hud();sync()}}
+function relogio(){fimAuto();var t=$('tm');if(fim||movendo||lunge||bolas[0].dentro||(ia&&vez===2)||(on&&esp)){chave='';t.textContent='';return}var k=jog+'-'+vez;if(k!==chave){chave=k;prazo=Date.now()+(ia&&EVA?EVA.s:50)*1000}var s=Math.max(0,Math.ceil((prazo-Date.now())/1000));t.textContent=s;t.style.color=s<=5?'#ff5a4a':'#f2b91c';if(Date.now()>=prazo&&!(on&&vez!==meu)){vez=vez===1?2:1;jog++;chave='';mao=!(ia&&vez===2);aviso('Tempo esgotado! Vez de '+nm(vez));hud();sync()}}
 /* mira automática e IA */
 function dseg(px,py,ax,ay,bx,by){var dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function alvo(g,limpo){var b=bolas[0],viv=bolas.filter(q=>!q.dentro&&q.n>0),r=g?rest(g):1,al=viv.filter(o=>g?(r===0?o.n===8:(o.n!==8&&gr(o.n)===g)):o.n!==8),best=null,bs=-1e9;
@@ -946,14 +953,16 @@ cx.fillStyle=b.n===0||b.n>8?'#f6f3ea':cores[b.n];cx.fillRect(b.x-R,b.y-R,2*R,2*R
 if(b.n>0){cx.beginPath();cx.arc(b.x+ox,b.y+oy,R*.56,0,7);cx.fillStyle='#fff';cx.fill();cx.fillStyle='#111';cx.font='bold '+(b.n>9?9:10)+'px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(b.n,b.x+ox,b.y+oy+.5)}
 cx.drawImage(shade,b.x-R,b.y-R,2*R,2*R);cx.restore()}
 function ln(a,b,c,d){cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
-function ln3(x1,y1,x2,y2){var a=pj(x1,y1,0),b=pj(x2,y2,0);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
-function circ3(x,y,r,col,lw,dash){var k=kb();cx.beginPath();for(var i=0;i<=40;i++){var a=i/40*6.2832,p=pj(x+Math.cos(a)*r,y+Math.sin(a)*r,0);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}cx.strokeStyle=col;cx.lineWidth=lw*k;if(dash)cx.setLineDash([dash*k,dash*k]);cx.stroke();cx.setLineDash([])}
+var zG=0;
+function ln3(x1,y1,x2,y2){var a=pj(x1,y1,zG),b=pj(x2,y2,zG);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+function circ3(x,y,r,col,lw,dash){var k=kb();cx.beginPath();for(var i=0;i<=40;i++){var a=i/40*6.2832,p=pj(x+Math.cos(a)*r,y+Math.sin(a)*r,zG);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}cx.strokeStyle=col;cx.lineWidth=lw*k;if(dash)cx.setLineDash([dash*k,dash*k]);cx.stroke();cx.setLineDash([])}
 function raio(b,ux,uy){var tx=ux>0?(W-M-R-b.x)/ux:ux<0?(M+R-b.x)/ux:1e9,ty=uy>0?(H-M-R-b.y)/uy:uy<0?(M+R-b.y)/uy:1e9,best=Math.min(tx,ty),al=null;
 bolas.forEach(o=>{if(o===b||o.dentro)return;var dx=o.x-b.x,dy=o.y-b.y,pr=dx*ux+dy*uy;if(pr<=0)return;var d2=dx*dx+dy*dy-pr*pr;if(d2>4*R*R)return;var t=pr-Math.sqrt(4*R*R-d2);if(t<best){best=t;al=o}});return{t:best,o:al,vx:tx<ty}}
 function errada(o){var g=grupos[vez];return g?(rest(g)===0?o.n!==8:(o.n===8||gr(o.n)!==g)):o.n===8}
 function alvoLen(o,nx,ny){var tx=nx>0?(W-M-R-o.x)/nx:nx<0?(M+R-o.x)/nx:1e9,ty=ny>0?(H-M-R-o.y)/ny:ny<0?(M+R-o.y)/ny:1e9,l=Math.min(330,Math.min(tx,ty)),pk_=null;for(var c=0;c<6;c++){var vx=CAC[c][0]-o.x,vy=CAC[c][1]-o.y,pr=vx*nx+vy*ny;if(pr>0&&pr<=Math.min(tx,ty)+R*2&&Math.abs(vx*ny-vy*nx)<CAC[c][2]*.85){pk_=CAC[c];l=Math.min(pr,330);break}}return{l:l,p:pk_}}
-function guia(){var b=bolas[0],ux=Math.cos(ang),uy=Math.sin(ang),r=raio(b,ux,uy),mira=tacoAtual().mira,len=r.t,bad=!!(r.o&&errada(r.o)),k=kb();cx.lineCap='round';cx.lineWidth=2*k;cx.strokeStyle=bad?'#ff3b30':'#fff';if(CFG.g>0){cx.globalAlpha=.2;cx.lineWidth=6*k;ln3(b.x+ux*R,b.y+uy*R,b.x+ux*len,b.y+uy*len);cx.globalAlpha=1;cx.lineWidth=2*k}cx.globalAlpha=.92;ln3(b.x+ux*R,b.y+uy*R,b.x+ux*len,b.y+uy*len);cx.globalAlpha=1;
-var ex=b.x+ux*len,ey=b.y+uy*len;circ3(ex,ey,R,cx.strokeStyle,2);if(CFG.g>0){cx.beginPath();for(var gi=0;gi<=28;gi++){var ga=gi/28*6.2832,gp=pj(ex+Math.cos(ga)*R,ey+Math.sin(ga)*R,0);gi?cx.lineTo(gp[0],gp[1]):cx.moveTo(gp[0],gp[1])}cx.fillStyle=bad?'rgba(255,59,48,.18)':'rgba(255,255,255,.16)';cx.fill()}cx.lineWidth=2*k;
+function guia(){zG=R;try{guia_()}finally{zG=0}}
+function guia_(){var b=bolas[0],ux=Math.cos(ang),uy=Math.sin(ang),r=raio(b,ux,uy),mira=tacoAtual().mira,len=r.t,bad=!!(r.o&&errada(r.o)),k=kb();cx.lineCap='round';cx.lineWidth=2*k;cx.strokeStyle=bad?'#ff3b30':'#fff';if(CFG.g>0){cx.globalAlpha=.2;cx.lineWidth=6*k;ln3(b.x+ux*R,b.y+uy*R,b.x+ux*len,b.y+uy*len);cx.globalAlpha=1;cx.lineWidth=2*k}cx.globalAlpha=.92;ln3(b.x+ux*R,b.y+uy*R,b.x+ux*len,b.y+uy*len);cx.globalAlpha=1;
+var ex=b.x+ux*len,ey=b.y+uy*len;circ3(ex,ey,R,cx.strokeStyle,2);if(CFG.g>0){cx.beginPath();for(var gi=0;gi<=28;gi++){var ga=gi/28*6.2832,gp=pj(ex+Math.cos(ga)*R,ey+Math.sin(ga)*R,R);gi?cx.lineTo(gp[0],gp[1]):cx.moveTo(gp[0],gp[1])}cx.fillStyle=bad?'rgba(255,59,48,.18)':'rgba(255,255,255,.16)';cx.fill()}cx.lineWidth=2*k;
 if(r.o){var nx=r.o.x-ex,ny=r.o.y-ey,nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;cx.strokeStyle=bad?'#ff3b30':'rgba(255,224,110,.95)';var tlc=60;ln3(r.o.x,r.o.y,r.o.x+nx*tlc,r.o.y+ny*tlc);var dt=ux*nx+uy*ny,tx=ux-dt*nx,ty=uy-dt*ny,tl=Math.hypot(tx,ty);if(tl>.05){cx.strokeStyle=bad?'rgba(255,59,48,.6)':'rgba(255,255,255,.55)';ln3(ex,ey,ex+tx/tl*55,ey+ty/tl*55)}}
 else{var rx=r.vx?-ux:ux,ry=r.vx?uy:-uy,rl=Math.min(Math.max(mira-len,70),150);if(rl>5){cx.setLineDash([6*k,6*k]);cx.strokeStyle='rgba(255,255,255,.5)';ln3(ex,ey,ex+rx*rl,ey+ry*rl);cx.setLineDash([])}}}
 /* animação saindo do taco: cada taco solta partículas do seu estilo (fogo, gelo, estrelas, ouro, neon...) */
@@ -1019,11 +1028,11 @@ var g=cx.createRadialGradient(c[0]-r*.35,c[1]-r*.4,r*.1,c[0],c[1],r);g.addColorS
 cx.globalAlpha=1
 try{if(CFG.g>0){cx.globalAlpha=al;cx.drawImage(brilhoBola(),c[0]-r,c[1]-r,2*r,2*r);cx.globalAlpha=1}}catch(e){}
 }
-var CAIT=880;
+var CAIT=600;
 /* queda igual ao GIF: rola até a beirada, tomba, despenca borrada e some no escuro, sem quicar */
 function posQueda(b,T){var dx=b.px-b.x,dy=b.py-b.y,d=Math.hypot(dx,dy)||.001,nx=dx/d,ny=dy/d,
 bx=b.px-nx*b.pr*.8,by=b.py-ny*b.pr*.8,fx=b.px+nx*b.pr*.1,fy=b.py+ny*b.pr*.1,
-T1=380-180*Math.min(1,Math.hypot(b.qx||0,b.qy||0)/14);
+T1=260-130*Math.min(1,Math.hypot(b.qx||0,b.qy||0)/14);
 if(T<T1){var u=T/T1,e=u*(1.25-.25*u);return{x:b.x+(bx-b.x)*e,y:b.y+(by-b.y)*e,z:R,q:0}}
 var v=Math.min(1,(T-T1)/(CAIT-T1)),h=Math.min(1,v*1.5),m=h*(2-h);
 return{x:bx+(fx-bx)*m,y:by+(fy-by)*m,z:R-R*5*v*v,q:v}}
@@ -1058,7 +1067,7 @@ function iniciar(){cv=$('mesa');cx=cv.getContext('2d');if(!rodando){rodando=true
 mkShade();
 addEventListener('resize',function(){clearTimeout(ajusta.t);ajusta.t=setTimeout(ajusta,200)});addEventListener('orientationchange',()=>setTimeout(ajusta,250));
 cv.addEventListener('pointerdown',e=>{if(!minhaVez())return;var p=pos(e),b=bolas[0];cv.setPointerCapture(e.pointerId);if(mao&&Math.hypot(p.x-b.x,p.y-b.y)<R*3)dn=2;else{dn=1;la=Math.atan2(p.y-b.y,p.x-b.x)}e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(!dn)return;var p=pos(e),b=bolas[0];if(dn===2){var x=Math.max(M+R,Math.min(W-M-R,p.x)),y=Math.max(M+R,Math.min(H-M-R,p.y));if(bolas.every(o=>o===b||o.dentro||Math.hypot(o.x-x,o.y-y)>R*2+1)){b.x=x;b.y=y}}else{var a=Math.atan2(p.y-b.y,p.x-b.x),d=a-la;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d;la=a}});
+cv.addEventListener('pointermove',e=>{if(!dn)return;var p=pos(e),b=bolas[0];if(dn===2){var x=Math.max(M+R,Math.min(W-M-R,p.x)),y=Math.max(M+R,Math.min(H-M-R,p.y));if(bolas.every(o=>o===b||o.dentro||Math.hypot(o.x-x,o.y-y)>R*2+1)){b.x=x;b.y=y}}else{var a=Math.atan2(p.y-b.y,p.x-b.x),d=a-la;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d*.45;la=a}});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{dn=0}));
 var pw=$('pwr'),pd=0,pp=e=>{var p=pos(e);setPot(Math.max(0,Math.min(100,(p.sy-pw.offsetTop)/pw.offsetHeight*100)))};
 pw.addEventListener('pointerdown',e=>{if(!minhaVez())return;pd=1;pw.setPointerCapture(e.pointerId);pp(e)});pw.addEventListener('pointermove',e=>{if(pd)pp(e)});
@@ -4386,7 +4395,7 @@ function ajusta_(){if(!aberto())return;var W_=R.clientWidth,H_=R.clientHeight,em
 function desenha(){var sg=function(on,fn,t){return'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+t+'</button>'},o=function(k,v,t){return sg(CFG[k]===v,"setOpt('"+k+"',"+v+")",t)},gq=function(k,v,t){return sg((k?CFG.f:CFG.g)===v,'setCfg('+k+','+v+')',t)},row=function(l,c,cl){return'<div class="cfr"><span>'+l+'</span><div class="cfg '+(cl||'')+'">'+c+'</div></div>'},bl=function(h){return'<div class="bl">'+h+'</div>'};
 var img=bl(row('🖥️ Gráficos',gq(0,0,'Baixo')+gq(0,1,'Médio')+gq(0,2,'Alto')))+bl(row('⏱️ Quadros',gq(1,30,'30 FPS')+gq(1,60,'60 FPS')))+bl(row('🎨 Cor da mesa',o('p',0,'🔵')+o('p',1,'🟢')+o('p',2,'🟣')+o('p',3,'🔴'),'cor')+'<p class="nt">Baixo e 30 FPS gastam menos bateria. Alto e 60 FPS deixam o jogo mais bonito e fluido.</p>');
 var som_=bl('<h3>🔊 Som</h3>'+row('Som do jogo',sg(!mudo,'som();abreConfig()',mudo?'Desligado':'Ligado'))+row('Música',o('mu',1,'Ligar')+o('mu',0,'Desligar'))+row('Volume da música',o('mv',.25,'Baixo')+o('mv',.5,'Médio')+o('mv',.85,'Alto'))+row('Testar áudio','<button onclick="testaSom()">🔔 Testar</button>'));
-var T=[['g','🖥️','Gráficos',img+som_],['j','🎮','Jogabilidade',bl(row('📳 Vibração',o('vb',1,'Ligar')+o('vb',0,'Desligar'))+row('Tempo por tacada','<b>30 segundos</b>'))],['s','🔊','Som',som_],['n','🔔','Notificações',bl('<p class="nt">Em breve.</p>')],['i','🌐','Idioma',bl(row('Idioma do jogo','<button class="on">Português</button>')+'<p class="nt">Outros idiomas em breve.</p>')],['p','🛡️','Privacidade',bl('<h3>👤 Conta</h3><button class="big" onclick="abreBackup()">💾 Backup da conta</button><button class="big" onclick="recPainel()">🔐 Recuperação</button><button class="big red" onclick="pedeSair()">🚪 Sair da conta</button>')],['a','ℹ️','Sobre o Jogo',bl('<h3>EL SGH Sinuca 8 Ball</h3><p class="nt">Jogue contra o computador, no mesmo aparelho ou online 1 contra 1.</p><p class="nt">Versão 22/12</p>')]];
+var T=[['g','🖥️','Gráficos',img+som_],['j','🎮','Jogabilidade',bl(row('📳 Vibração',o('vb',1,'Ligar')+o('vb',0,'Desligar'))+row('Tempo por tacada','<b>50 segundos</b>'))],['s','🔊','Som',som_],['n','🔔','Notificações',bl('<p class="nt">Em breve.</p>')],['i','🌐','Idioma',bl(row('Idioma do jogo','<button class="on">Português</button>')+'<p class="nt">Outros idiomas em breve.</p>')],['p','🛡️','Privacidade',bl('<h3>👤 Conta</h3><button class="big" onclick="abreBackup()">💾 Backup da conta</button><button class="big" onclick="recPainel()">🔐 Recuperação</button><button class="big red" onclick="pedeSair()">🚪 Sair da conta</button>')],['a','ℹ️','Sobre o Jogo',bl('<h3>EL SGH Sinuca 8 Ball</h3><p class="nt">Jogue contra o computador, no mesmo aparelho ou online 1 contra 1.</p><p class="nt">Versão 22/12</p>')]];
 var m=C.querySelector('main'),y=m&&m.dataset.a===aba?m.scrollTop:0;
 C.innerHTML='<div class="cx"></div><h2>⚙️ Configurações</h2><button class="x" aria-label="Fechar">✕</button><nav>'+T.map(function(t){return'<button data-a="'+t[0]+'" class="'+(t[0]===aba?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</nav><div class="mk">EL SGH<small>SINUCA 8 BALL</small></div><main data-a="'+aba+'">'+T.filter(function(t){return t[0]===aba})[0][3]+'</main><button class="sal">💾 Salvar Configurações</button>';
 C.querySelector('main').scrollTop=y;
@@ -4471,4 +4480,28 @@ window.giraRoleta=function(){var antes=rolBusy;gira();if(antes||!rolBusy)return;
 #painel:has(#corrh) .panelbox>.fechar::before{content:none}
 </style>
 <script>(function(){var f=document.querySelector('#painel .panelbox>.fechar');if(f){f.setAttribute('aria-label','Fechar');f.parentNode.insertBefore(f,f.parentNode.firstChild)}})()</script>
+<style id="v-ajustes">
+#lojaw #caixa{position:relative;display:flex;flex-direction:column;gap:6px;width:min(96%,780px)!important;height:94%!important;max-height:94%!important;padding:8px!important;overflow:visible!important;box-sizing:border-box;background:#0c0b09!important;border:2px solid #d9a62e!important;box-shadow:0 0 18px #d9a62e66;color:#fff}
+#caixa h3{margin:0;font:italic 900 22px system-ui;color:#ffd45a}
+#caixa .lx{position:absolute;right:-8px;top:-8px;width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:2px solid #ffd45a;background:#a3121c;color:#fff;font-size:18px}
+#caixa nav{display:flex;gap:5px}
+#caixa nav button{flex:1;margin:0;padding:5px 2px;border-radius:9px;border:1px solid #6b5522;background:#17150f;color:#bbb;font:italic 700 12px system-ui}
+#caixa nav button i{margin-right:4px}
+#caixa nav button.on{background:linear-gradient(#ffe27a,#e5a400);color:#1c1100}
+#caixa .lm{flex:1;display:flex;gap:6px;min-height:0}
+#ljL{flex-direction:column;width:62px}#ljL button i{display:block;margin:0;font-size:17px}
+#lojaw #itens{flex:1;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;min-width:0;max-height:none}
+.lc{flex:0 0 108px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border:1px solid #6b5522;border-radius:9px;background:#080807;text-align:center}
+.lc b{font:italic 800 11px system-ui}.lc small{font-size:11px}
+.lv{flex:1;width:100%;min-height:0;position:relative;overflow:hidden;container-type:size;display:flex;align-items:center;justify-content:center}
+.lv img{position:absolute;left:50%;top:50%;width:100cqh;height:auto;transform:translate(-50%,-50%) rotate(90deg)}
+.lv span{width:60px;height:80%;border:6px solid #6b3a17;border-radius:8px}.lg_{font-size:44px}
+.lc button{width:100%;margin:0;padding:6px 2px;border:0;border-radius:8px;background:linear-gradient(#ffe27a,#e5a400);color:#1c1100;font:italic 900 13px system-ui}
+.lc button.eq{background:#1b1b1b;color:#fff;border:1px solid #555}
+.lbv{margin:auto;color:#ccc}
+#pwr{overflow:visible!important;border:3px solid #d9a62e!important;background:linear-gradient(#22c32e,#f4e21a 55%,#e3161b)!important;box-shadow:0 0 0 4px #0a0d18,0 0 0 5px #d9a62e,0 0 12px #000!important}
+#pwr::before{content:"👑";position:absolute;left:-17px;top:50%;font-size:12px;transform:rotate(90deg)}
+#pmk{left:50%!important;right:auto!important;bottom:auto!important;top:0;width:32px;height:32px!important;margin-left:-16px;border-radius:50%;border:2px solid #eee!important;box-sizing:border-box;background:conic-gradient(#fff,#8d949c,#eee,#8d949c,#fff)!important;box-shadow:0 2px 6px #000}
+@media (orientation:portrait){html body #prfo{inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+</style>
 </body></html>
