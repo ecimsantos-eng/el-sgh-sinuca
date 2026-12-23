@@ -710,9 +710,9 @@ if(!bjE){bjE=document.createElement('div');bjE.id='bj';$('jogo').append(bjE)}
 var caidas=bolas.filter(q=>q.n>0&&q.dentro).map(q=>q.n);bjOrd=bjOrd.filter(n=>caidas.indexOf(n)>=0);caidas.forEach(n=>{if(bjOrd.indexOf(n)<0)bjOrd.push(n)});
 var sz=Math.max(12,Math.min(18,Math.floor((H_-56-30-46)/15)-1)),h='<div class="bjc"><b>'+bjOrd.length+'</b>/15</div><div class="bjl">';
 bjOrd.forEach(n=>{var c=cores[n];h+='<i style="width:'+sz+'px;height:'+sz+'px;background:'+(n>8?'linear-gradient(#f6f3ea 24%,'+c+' 24% 76%,#f6f3ea 76%)':c)+'"><u>'+n+'</u></i>'});bjE.innerHTML=h+'</div>';
-var els=bjE.querySelectorAll('i'),tubo=bjE.querySelector('.bjl');bjOrd.forEach(function(n,i){var q=bolas.find(o=>o.n===n),el=els[i];if(!q||!q.t||!el.animate)return;var d=q.t+450-Date.now();if(d<-2400)return;
+var els=bjE.querySelectorAll('i'),tubo=bjE.querySelector('.bjl');bjOrd.forEach(function(n,i){var q=bolas.find(o=>o.n===n),el=els[i];if(!q||!q.t||!el.animate)return;var d=q.t+300-Date.now();if(d<-900)return;
 var dy=tubo.offsetTop+3-el.offsetTop;
-el.animate([{transform:'translateY('+dy+'px) rotate(0deg)',opacity:0},{opacity:1,offset:.08},{transform:'translateY(0px) rotate(900deg)',offset:.82},{transform:'translateY(-6px) rotate(860deg)',offset:.91},{transform:'translateY(0px) rotate(720deg)',opacity:1}],{duration:2400,delay:d,easing:'ease-in',fill:'backwards'})})}
+el.animate([{transform:'translateY('+dy+'px) rotate(0deg)',opacity:0},{opacity:1,offset:.08},{transform:'translateY(0px) rotate(900deg)',offset:.82},{transform:'translateY(-6px) rotate(860deg)',offset:.91},{transform:'translateY(0px) rotate(720deg)',opacity:1}],{duration:900,delay:d,easing:'ease-in',fill:'backwards'})})}
 /* modos */
 function jogarLocal(){if(P&&!P.tut)return tutorial(jogarLocal);ia=false;on=false;ir('jogo');iniciar()}
 var ausI=0;
@@ -806,7 +806,7 @@ r.on('mira',m=>{var d=m.data;if(m.isMe||movendo||fim||lunge||vez===meu||!d||type
 r.on('estado',m=>{var d=m.data;if(m.isMe||!d||!d.b||d.q<=aplic||d.q<jog||(d.f&&fim))return;aplic=jog=d.q;if(movendo||lunge)pendE=d;else aplica(d)});
 r.on('nova',m=>{if(!m.isMe){if(apLock&&!fim)apPaga(1);novaPartida()}});r.on('emo',m=>{if(m.isMe)return;var i=+(m.data&&m.data.i);if(!(i>=0&&i<EMO.length)||Date.now()-emoRx<700)return;emoRx=Date.now();bolha((opp?opp.nome:'Amigo')+': '+EMO[i])});r.on('rev',m=>{if(m.isMe)return;revDele=1;aviso('Seu amigo quer revanche! Toque em 🔁',6000);revChk()})}
 function papel(){var p=sala.peers().filter(x=>x.kind==='viewer'&&x.presence&&x.presence.on).sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1));var i=p.findIndex(x=>x.isMe&&x.sameTab),o=p.find(x=>!x.isMe);meu=(i>=0&&i<2)?i+1:0;esp=p.length<2;var q=o&&o.presence;opp=q?{id:String(q.id||'').slice(0,20),nome:String(q.nome||'Amigo').slice(0,14),nv:+q.nv||1,m:+q.m||0,ap:+q.ap||0,v:+q.v||0,d:+q.d||0,foto:fotoOk(q.foto)}:null;if(opp&&opp.ap&&!apQuer&&!apLock&&!papel.n){papel.n=1;aviso('Seu amigo quer apostar 50 moedas. Toque em 💰 para aceitar',6000)}if(!opp||!opp.ap)papel.n=0;hud()}
-function sync(){if(!sala)return;var d={w:gan,q:jog,v:vez,g:grupos,f:fim,h:mao,b:bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0])};sala.emit('estado',d);setTimeout(()=>{if(sala)sala.emit('estado',d)},1500)}
+function sync(){if(!sala)return;var d={w:gan,q:jog,v:vez,g:grupos,f:fim,h:mao,b:bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0])};sala.emit('estado',d);var B=bolas;setTimeout(()=>{if(sala&&bolas===B)sala.emit('estado',d)},1500)}
 function aplica(d){var ob=bolas;bolas=d.b.map(a=>{var q=ob.find(z=>z.n===a[0]);return{n:a[0],x:a[1],y:a[2],vx:0,vy:0,sx:0,sy:0,dentro:a[3]?1:0,t:0,O:q&&q.O}});vez=d.v;grupos=d.g;fim=d.f;mao=!!d.h;movendo=false;dn=0;if(fim){gan=d.w;registra(d.w);aviso(nm(d.w)+' venceu a partida!',9000)}hud()}
 function pedeNova(){if(on&&sala&&fim)return revanche();if(presoNaPartida())return aviso('Termine a partida primeiro!',3000);if(on&&apLock&&!fim){if(!confirm('Há uma aposta em andamento. Recomeçar conta como desistência e você perde 50 moedas. Continuar?'))return;apPaga(0)}novaPartida();if(sala)sala.emit('nova',{})}
 /* jogadores */
@@ -822,7 +822,8 @@ function novaPartida(){pendE=null;bolas=[{n:0,x:W*.27,y:H/2,vx:0,vy:0,sx:0,sy:0,
 vez=ia&&iaNv===3?2:1;revMeu=revDele=0;grupos={1:null,2:null};movendo=fim=mao=false;prim=null;pk=[];jog=0;aplic=-1;gan=0;ang=0;pot=0;chave='';trs=['',''];setPot(0);apQuer=0;apLock=0;if(sala&&sala.presence)try{sala.presence({ap:0})}catch(e){}hud();vozInicio()}
 function minhaVez(){return !movendo&&!fim&&!lunge&&!bolas[0].dentro&&!(ia&&vez===2)&&!(on&&(vez!==meu||esp))}
 function arred(v){return Math.round(v*1e4)/1e4}
-function bate(a,f,sx,sy){bolas.forEach(q=>{q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100;q.vx=q.vy=q.sx=q.sy=0});var b=bolas[0];quebra=bolas.some(q=>q.n===1&&!q.dentro&&Math.abs(q.x-W*.68)<.1&&Math.abs(q.y-H/2)<.1);if(on&&apQuer&&opp&&opp.ap&&!apLock){apLock=1;P.ap=1;guarda();apUi()}b.dx=arred(Math.cos(a));b.dy=arred(Math.sin(a));b.vx=b.dx*f;b.vy=b.dy*f;b.v0=f;b.sx=sx;b.sy=sy;jog++;movendo=true;pendE=null;tmov=Date.now();pk=[];prim=null;tri=false;mao=false;sTaco(f,b.x)}
+var nPassos=0;
+function bate(a,f,sx,sy){nPassos=0;bolas.forEach(q=>{q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100;q.vx=q.vy=q.sx=q.sy=0});var b=bolas[0];quebra=bolas.some(q=>q.n===1&&!q.dentro&&Math.abs(q.x-W*.68)<.1&&Math.abs(q.y-H/2)<.1);if(on&&apQuer&&opp&&opp.ap&&!apLock){apLock=1;P.ap=1;guarda();apUi()}b.dx=arred(Math.cos(a));b.dy=arred(Math.sin(a));b.vx=b.dx*f;b.vy=b.dy*f;b.v0=f;b.sx=sx;b.sy=sy;jog++;movendo=true;pendE=null;tmov=Date.now();pk=[];prim=null;tri=false;mao=false;sTaco(f,b.x)}
 function disparar(){if(!minhaVez()||pot<6)return setPot(0);var f=2+pot/100*26,a=ang,sx=spin.x,sy=spin.y;lunge=Date.now();lungeP=pot*.9;var B=bolas;setTimeout(()=>{lunge=0;if(B!==bolas||fim||!jogoOn)return setPot(0);if(sala)sala.emit('tiro',{a:a,f:f,sx:sx,sy:sy,x:bolas[0].x,y:bolas[0].y});bate(a,f,sx,sy);setPot(0)},95)}
 function setPot(v){pot=v;$('pmk').style.top='calc((100% - 22px) * '+v/100+')'}
 /* física */
@@ -1034,11 +1035,11 @@ var g=cx.createRadialGradient(c[0]-r*.35,c[1]-r*.4,r*.1,c[0],c[1],r);g.addColorS
 cx.globalAlpha=1
 try{if(CFG.g>0){cx.globalAlpha=al;cx.drawImage(brilhoBola(),c[0]-r,c[1]-r,2*r,2*r);cx.globalAlpha=1}}catch(e){}
 }
-var CAIT=600;
+var CAIT=450;
 /* queda igual ao GIF: rola até a beirada, tomba, despenca borrada e some no escuro, sem quicar */
 function posQueda(b,T){var dx=b.px-b.x,dy=b.py-b.y,d=Math.hypot(dx,dy)||.001,nx=dx/d,ny=dy/d,
 bx=b.px-nx*b.pr*.8,by=b.py-ny*b.pr*.8,fx=b.px+nx*b.pr*.1,fy=b.py+ny*b.pr*.1,
-T1=260-130*Math.min(1,Math.hypot(b.qx||0,b.qy||0)/14);
+T1=200-100*Math.min(1,Math.hypot(b.qx||0,b.qy||0)/14);
 if(T<T1){var u=T/T1,e=u*(1.25-.25*u);return{x:b.x+(bx-b.x)*e,y:b.y+(by-b.y)*e,z:R,q:0}}
 var v=Math.min(1,(T-T1)/(CAIT-T1)),h=Math.min(1,v*1.5),m=h*(2-h);
 return{x:bx+(fx-bx)*m,y:by+(fy-by)*m,z:R-R*5*v*v,q:v}}
@@ -1060,7 +1061,7 @@ if(mao&&minhaVez()&&!b0.dentro)circ3(b0.x,b0.y,R+7,'#f2b91c',2,4);
 var vis=[];bolas.forEach(b=>{if(!b.dentro)vis.push([b.y,b,b.x,b.y,R,1,1]);else if(now-b.t<CAIT&&b.pr>0)vis.push([b.py,b,'F'])});
 vis.sort((a,c)=>a[0]-c[0]);vis.forEach(v=>v[2]==='F'?caiBola(v[1],now):bolaP(v[1],v[2],v[3],v[4],v[5],v[6]));
 if(ok&&!lunge)guia();if(ok)taco()}
-function loop(t){requestAnimationFrame(loop);var md=CFG.f===30?33.3:16.67;if(t-(loop.l||0)<md-2)return;loop.l=t;if(!jogoOn||!cx)return;acc+=Math.min(100,t-(ult||t));ult=t;var n=0;while(acc>=16.67&&n<4){if(movendo){passo();if(Date.now()-tmov>26000)bolas.forEach(q=>q.vx=q.vy=0)}acc-=16.67;n++}if(n>=4)acc=0;relogio();iaJoga();miraSuave(t);desenha()}
+function loop(t){requestAnimationFrame(loop);var md=CFG.f===30?33.3:16.67;if(t-(loop.l||0)<md-2)return;loop.l=t;if(!jogoOn||!cx)return;acc+=Math.min(100,t-(ult||t));ult=t;var n=0;while(acc>=16.67&&n<4){if(movendo){passo();if(++nPassos>1600)bolas.forEach(q=>q.vx=q.vy=0)}acc-=16.67;n++}if(n>=4)acc=0;relogio();iaJoga();miraSuave(t);desenha()}
 /* entrada */
 function pos(e){var sx=rot?e.clientY:e.clientX,sy=rot?innerWidth-e.clientX:e.clientY,w=pjInv((sx-PJX)*dpr,(sy-PJY)*dpr);return{sx:sx,sy:sy,x:w.x,y:w.y}}
 function ajusta(){if(!cv)return;var vw=innerWidth,vh=EH();rot=vh>vw;var SW=rot?vh:vw,SH=rot?vw:vh,j=$('jogo').style;j.width=SW+'px';j.height=SH+'px';j.transform=rot?'translateX('+vw+'px) rotate(90deg)':'none';
