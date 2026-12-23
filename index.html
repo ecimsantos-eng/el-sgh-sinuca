@@ -1122,6 +1122,13 @@ function vzChega(c){var mine='elsgh-'+(P&&P.id),cur=vzCall;
  if(vzLive()){vzMudo=0;vzMic.getTracks().forEach(function(t){t.enabled=true});c.answer(vzMic,{sdpTransform:vzSdp});vzLiga(c);toast('Voz conectada! Pode falar');return}
  vzPend=c;vzBanner(1);vzBtn('📞','#1c7a2e');try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}toast('📞 Seu amigo ligou o fone. Toque em Atender')}
 function vzRecusa(){if(vzPend){try{vzPend.close()}catch(e){}vzPend=null}vzBanner(0);vzBtn('🎧','')}
+var vzOk=0;
+(function(){var e=document.createElement('style');e.textContent='@media (orientation:portrait){#vzp{right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;box-sizing:border-box;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}';document.head.appendChild(e)})();
+function vzPede(msg){var v=$('vzp');if(v)v.remove();v=document.createElement('div');v.id='vzp';v.setAttribute('role','dialog');v.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)';
+var c=document.createElement('div');c.style.cssText='max-width:320px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;background:#0e1a3c;border:2px solid #d6a82a;color:#fff;text-align:center;font-size:15px';
+var t=document.createElement('div');t.textContent=msg||'Para falar com seu amigo, toque em Permitir microfone e depois em Permitir no aviso do celular.';c.appendChild(t);
+function bt(x,f){var b=document.createElement('button');b.type='button';b.className='bt';b.textContent=x;b.onclick=function(){v.remove();if(f)f()};c.appendChild(b)}
+bt(msg?'Tentar de novo':'🎤 Permitir microfone',function(){vzOk=1;voz()});bt('Agora não');v.appendChild(c);document.body.appendChild(v)}
 async function voz(){
  if(!sala||!on){toast('O fone funciona no jogo online 1 contra 1');return}
  if(vzCall&&vzLive()){vzMenu();return}
@@ -1129,7 +1136,8 @@ async function voz(){
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não deixa usar o microfone');return}
   var au2=vzAudio();try{au2.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var pp=au2.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}
-  if(!vzLive()){try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){vzMic=null;toast(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho':e&&e.name==='NotReadableError'?'O microfone está em uso. Feche ligações ou gravação de tela e tente de novo':'Microfone bloqueado. No iPhone: Ajustes > Apps > Safari > Microfone > Permitir. Depois feche e abra o jogo');return}}
+  if(!vzLive()&&!vzOk){vzPede();return}
+  if(!vzLive()){try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){vzMic=null;vzOk=0;vzPede(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho.':e&&e.name==='NotReadableError'?'O microfone está em uso. Encerre ligações ou a gravação de tela e tente de novo.':'O celular bloqueou o microfone. Toque em Tentar de novo. Se o aviso não aparecer, feche e abra o jogo. No iPhone, também confira Ajustes > Apps > Safari > Microfone.');return}}
   vzMudo=0;vzMic.getTracks().forEach(function(t){t.enabled=true});
   var p=await pjsPeer();if(!p){toast('Conexão indisponível');vzSolta();return}
   if(!sala||!on){vzFim();return}
