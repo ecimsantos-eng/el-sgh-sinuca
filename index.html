@@ -4857,7 +4857,7 @@ html body.convidado #menu #est{display:none}
 (function(){
 var menu=$('menu');
 function livre(el){var o=el.getAttribute('onclick')||'';return /jogarTreino|pedeSair|telaCheia|abreRegras/.test(o)}
-function itens(){return menu.querySelectorAll('.topb .tb:not(.prof),.cards .card,.bot button')}
+function itens(){return menu.querySelectorAll('.topb .tb,.cards .card,.bot button')}
 function tranca(v){document.body.classList.toggle('convidado',v);itens().forEach(function(el){el.classList.toggle('trancado',v&&!livre(el))})}
 var _me=mostraEst;mostraEst=function(){
  if(!document.body.classList.contains('convidado'))return _me.apply(this,arguments);
@@ -4904,6 +4904,15 @@ function verifica(){var v=++vez;return testa().then(function(tem){if(v===vez)mar
  window[nome]=function(){var eu=this,a=arguments;return verifica().then(function(tem){if(tem)return f.apply(eu,a)})}});
 $('login').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#lgIni button:not(#goConv),#btnOk,#btnReenv');if(!b||!document.body.classList.contains('semnet'))return;e.stopPropagation();e.preventDefault();toast(MSG);verifica()},true);
 addEventListener('online',verifica);addEventListener('offline',function(){vez++;marca(false)});
+/* voltou do segundo plano sem internet: recarrega e cai na tela dos cadeados (a conta salva não é apagada) */
+var saiu=false,caindo=false;
+function logado(){return !!P&&!document.body.classList.contains('convidado')}
+function cai(){if(caindo||!logado())return;caindo=true;
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller){location.reload();return}
+ P=null;fechaPainel();ir('login');lgModo(null);marca(false);caindo=false}
+function confere(falhas){if(document.hidden||!logado())return;testa().then(function(tem){if(tem||document.hidden)return;
+ if(navigator.onLine===false||falhas>=1)cai();else setTimeout(function(){confere(falhas+1)},2000)})}
+document.addEventListener('visibilitychange',function(){if(document.hidden){saiu=true;return}if(saiu){saiu=false;confere(0)}});
 setInterval(function(){if($('login').classList.contains('on')&&!document.hidden)verifica()},5000);
 verifica();
 })();
