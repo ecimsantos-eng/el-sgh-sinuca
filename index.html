@@ -376,7 +376,8 @@ u.lang=vz?vz.lang:'pt-BR';if(vz)u.voice=vz;
 var rt=.95+(Math.random()-.5)*.07,pt=1.02+(Math.random()-.5)*.1;
 if(i===0)pt+=.05;if(ex){rt+=.04;pt+=.07}if(qu)pt+=.1;if(vg)rt+=.02;if(ult&&!ex&&!qu){pt-=.05;rt-=.03}
 u.rate=Math.max(.8,Math.min(1.1,rt));u.pitch=Math.max(.8,Math.min(1.3,pt));u.volume=1;speechSynthesis.speak(u)})}catch(e){}}
-function destrava(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(destrava.a)return;try{var n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=function(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(var i=0;i<n;i++)v.setUint8(44+i,128);var a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');destrava.a=a;var p=a.play();if(p&&p.catch)p.catch(function(){destrava.a=null})}catch(e){}}
+/* som 'ambient': não cria o player na Central de Controle; microfone ligado usa 'play-and-record' */
+function destrava(){try{var x=navigator.audioSession,t=(destrava.mic||(typeof vzMic!=='undefined'&&vzMic))?'play-and-record':'ambient';if(x&&x.type!==t)x.type=t}catch(e){}}
 function testaSom(){audio();destrava();muAplica();snd(700,.5,.15);setTimeout(function(){snd(1100,.5,.15)},160);setTimeout(abreConfig,600)}
 function semErro(p){if(p&&p.catch)p.catch(function(){})}
 function audio(){destrava();if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')semErro(AC.resume());if(AC&&!MU.ok){MU.ok=1;muAplica()}if(AC&&!SX.ok)setTimeout(function(){try{sIniBuf()}catch(e){}},50)}
@@ -1189,7 +1190,7 @@ function vzBanner(v){var e=$('vzb');if(e)e.style.display=v?'flex':'none'}
 function vzAudio(){if(!vzAud){vzAud=document.createElement('audio');vzAud.autoplay=true;vzAud.setAttribute('playsinline','');vzAud.style.display='none';document.body.appendChild(vzAud)}return vzAud}
 function vzParaMon(){cancelAnimationFrame(vzRaf);vzAn=null;var b=$('bv');if(b)b.style.boxShadow=''}
 function vzMonitora(st){try{vzParaMon();var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;vzAC=vzAC||new AC();if(vzAC.state==='suspended')semErro(vzAC.resume());var an=vzAC.createAnalyser();an.fftSize=256;vzAC.createMediaStreamSource(st).connect(an);vzAn=an;var buf=new Uint8Array(an.frequencyBinCount),last=false;(function t(){vzRaf=requestAnimationFrame(t);if(!vzAn)return;an.getByteFrequencyData(buf);var s=0;for(var i=0;i<buf.length;i++)s+=buf[i];var f=s/buf.length>14;if(f!==last){last=f;var bb=$('bv');if(bb)bb.style.boxShadow=f?'0 0 0 3px #3cff7a,0 0 14px #3cff7a':''}})()}catch(e){}}
-function vzSolta(){if(vzMic)vzMic.getTracks().forEach(function(t){t.stop()});vzMic=null}
+function vzSolta(){if(vzMic)vzMic.getTracks().forEach(function(t){t.stop()});vzMic=null;destrava()}
 function vzMenuFecha(){var m=$('vzm');if(m)m.remove()}
 function vzMenu(){if($('vzm'))return vzMenuFecha();var m=document.createElement('div');m.id='vzm';m.style.cssText='position:fixed;right:calc(70px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:#0e1a3c;border:2px solid #d6a82a';
 function bt(t,f){var b=document.createElement('button');b.className='bt';b.style.cssText='width:auto;padding:0 16px;font-size:15px;white-space:nowrap';b.textContent=t;b.onclick=function(){vzMenuFecha();f()};m.appendChild(b)}
@@ -1223,7 +1224,7 @@ async function voz(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não deixa usar o microfone');return}
   var au2=vzAudio();try{au2.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var pp=au2.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}
   if(!vzLive()&&!vzOk){vzPede();return}
-  if(!vzLive()){try{vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){vzMic=null;vzOk=0;vzPede(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho.':e&&e.name==='NotReadableError'?'O microfone está em uso. Encerre ligações ou a gravação de tela e tente de novo.':'O celular bloqueou o microfone. Toque em Tentar de novo. Se o aviso não aparecer, feche e abra o jogo. No Android, libere o Microfone nas permissões do app ou do site. No iPhone, veja Ajustes > Apps > Safari > Microfone.');return}}
+  if(!vzLive()){try{destrava.mic=1;destrava();vzMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});destrava.mic=0}catch(e){destrava.mic=0;vzMic=null;destrava();vzOk=0;vzPede(e&&e.name==='NotFoundError'?'Não achei um microfone neste aparelho.':e&&e.name==='NotReadableError'?'O microfone está em uso. Encerre ligações ou a gravação de tela e tente de novo.':'O celular bloqueou o microfone. Toque em Tentar de novo. Se o aviso não aparecer, feche e abra o jogo. No Android, libere o Microfone nas permissões do app ou do site. No iPhone, veja Ajustes > Apps > Safari > Microfone.');return}}
   vzMudo=0;vzMic.getTracks().forEach(function(t){t.enabled=true});
   var p=await pjsPeer();if(!p){toast('Conexão indisponível');vzSolta();return}
   if(!sala||!on){vzFim();return}
@@ -4760,5 +4761,13 @@ function vsPC(n,a){
   setTimeout(fim,2500)}
 }
 })();
+</script>
+<!-- X para sair da busca -->
+<style>
+#busca#busca .bx-x{position:absolute;z-index:5;top:12px;left:14px;width:46px;height:46px;padding:0;font-size:24px;line-height:1;background:linear-gradient(#e8403f,#a5141a)!important;border-color:#ff9a8a!important}
+@media (orientation:portrait){#busca#busca .bx-x{left:calc(14px + env(safe-area-inset-top,0px))}}
+</style>
+<script>
+(function(){var tb=telaBusca;telaBusca=function(){tb();var e=document.getElementById('busca');if(!e||e.querySelector('.bx-x'))return;var b=document.createElement('button');b.type='button';b.className='bx-x';b.textContent='✕';b.setAttribute('aria-label','Sair da busca');b.onclick=pararFila;e.appendChild(b)}})();
 </script>
 </body></html>
