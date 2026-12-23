@@ -4788,8 +4788,15 @@ function vsPC(n,a){
 (function(){
 var COD='pt af sq de am ar hy as ay az bm eu be bn bho my bs bg km kn ca kk ceb zh-CN zh-TW sn si ko co ht hr ku ckb da dv doi sk sl es eo et ee fi fr fy gd gl cy ka el gn gu ha haw iw hi hmn nl hu ig ilo id en ga is it ja jw lo la lv ln lt lg lb mk ml ms mai mg mt mi mr lus mn ne no ny or om ps fa pl pa qu ky rw ro ru sm sa nso sr st sd so sw su sv tg th tl ta tt cs te ti ts tr tk ak uk ug ur uz vi xh yi yo zu gom kri mni-Mtei'.split(' ');
 var L='pt';try{L=localStorage.getItem('elsgh_lg')||'pt'}catch(e){}
-function nome(c){var x={iw:'he',jw:'jv'}[c]||c;try{var n=new Intl.DisplayNames([x],{type:'language'}).of(x);if(n&&n!==x)return n}catch(e){}try{return new Intl.DisplayNames(['pt'],{type:'language'}).of(x)}catch(e){return c}}
-window.idiomaSel=function(){return '<select class="notranslate idsel" aria-label="Idioma" onchange="idiomaMuda(this.value)">'+COD.map(function(c){return '<option value="'+c+'"'+(c===L?' selected':'')+'>'+nome(c)+'</option>'}).join('')+'</select>'};
+/* nomes verdadeiros: no próprio idioma e em português (não dependem do celular) */
+var NOMES={},ORD=[];'pt|Português|Português;en|English|Inglês;es|Español|Espanhol;af|Afrikaans|Africâner;sq|Shqip|Albanês;de|Deutsch|Alemão;am|አማርኛ|Amárico;ar|العربية|Árabe;hy|Հայերեն|Armênio;as|অসমীয়া|Assamês;ay|Aymar aru|Aimará;az|Azərbaycanca|Azerbaijano;bm|Bamanankan|Bambara;eu|Euskara|Basco;be|Беларуская|Bielorrusso;bn|বাংলা|Bengali;bho|भोजपुरी|Boiapuri;my|မြန်မာ|Birmanês;bs|Bosanski|Bósnio;bg|Български|Búlgaro;km|ខ្មែរ|Khmer;kn|ಕನ್ನಡ|Canarês;ca|Català|Catalão;kk|Қазақша|Cazaque;ceb|Cebuano|Cebuano;zh-CN|简体中文|Chinês simplificado;zh-TW|繁體中文|Chinês tradicional;sn|ChiShona|Xona;si|සිංහල|Cingalês;ko|한국어|Coreano;co|Corsu|Córsico;ht|Kreyòl ayisyen|Crioulo haitiano;hr|Hrvatski|Croata;ku|Kurdî|Curdo;ckb|کوردیی ناوەندی|Curdo sorâni;da|Dansk|Dinamarquês;dv|ދިވެހި|Divehi;doi|डोगरी|Dogri;sk|Slovenčina|Eslovaco;sl|Slovenščina|Esloveno;eo|Esperanto|Esperanto;et|Eesti|Estoniano;ee|Eʋegbe|Ewe;fi|Suomi|Finlandês;fr|Français|Francês;fy|Frysk|Frísio;gd|Gàidhlig|Gaélico escocês;gl|Galego|Galego;cy|Cymraeg|Galês;ka|ქართული|Georgiano;el|Ελληνικά|Grego;gn|Avañe’ẽ|Guarani;gu|ગુજરાતી|Guzerate;ha|Hausa|Hauçá;haw|ʻŌlelo Hawaiʻi|Havaiano;iw|עברית|Hebraico;hi|हिन्दी|Híndi;hmn|Hmoob|Hmong;nl|Nederlands|Holandês;hu|Magyar|Húngaro;ig|Igbo|Igbo;ilo|Ilokano|Ilocano;id|Bahasa Indonesia|Indonésio;ga|Gaeilge|Irlandês;is|Íslenska|Islandês;it|Italiano|Italiano;ja|日本語|Japonês;jw|Basa Jawa|Javanês;lo|ລາວ|Laosiano;la|Latina|Latim;lv|Latviešu|Letão;ln|Lingála|Lingala;lt|Lietuvių|Lituano;lg|Luganda|Luganda;lb|Lëtzebuergesch|Luxemburguês;mk|Македонски|Macedônio;ml|മലയാളം|Malaiala;ms|Bahasa Melayu|Malaio;mai|मैथिली|Maithili;mg|Malagasy|Malgaxe;mt|Malti|Maltês;mi|Te reo Māori|Maori;mr|मराठी|Marata;lus|Mizo ṭawng|Mizo;mn|Монгол|Mongol;ne|नेपाली|Nepalês;no|Norsk|Norueguês;ny|Chichewa|Nianja;or|ଓଡ଼ିଆ|Oriá;om|Afaan Oromoo|Oromo;ps|پښتو|Pachto;fa|فارسی|Persa;pl|Polski|Polonês;pa|ਪੰਜਾਬੀ|Panjabi;qu|Runasimi|Quíchua;ky|Кыргызча|Quirguiz;rw|Ikinyarwanda|Quiniaruanda;ro|Română|Romeno;ru|Русский|Russo;sm|Gagana Samoa|Samoano;sa|संस्कृतम्|Sânscrito;nso|Sepedi|Sepedi;sr|Српски|Sérvio;st|Sesotho|Sesoto;sd|سنڌي|Sindi;so|Soomaali|Somali;sw|Kiswahili|Suaíli;su|Basa Sunda|Sundanês;sv|Svenska|Sueco;tg|Тоҷикӣ|Tadjique;th|ไทย|Tailandês;tl|Filipino|Filipino;ta|தமிழ்|Tâmil;tt|Татарча|Tártaro;cs|Čeština|Tcheco;te|తెలుగు|Télugo;ti|ትግርኛ|Tigrínia;ts|Xitsonga|Tsonga;tr|Türkçe|Turco;tk|Türkmençe|Turcomeno;ak|Twi|Twi;uk|Українська|Ucraniano;ug|ئۇيغۇرچە|Uigur;ur|اردو|Urdu;uz|Oʻzbekcha|Uzbeque;vi|Tiếng Việt|Vietnamita;xh|IsiXhosa|Xhosa;yi|ייִדיש|Iídiche;yo|Yorùbá|Iorubá;zu|IsiZulu|Zulu;gom|कोंकणी|Concani;kri|Krio|Krio;mni-Mtei|ꯃꯩꯇꯩꯂꯣꯟ|Manipuri'.split(';').forEach(function(l){var p=l.split('|');NOMES[p[0]]=[p[1],p[2]];ORD.push(p[0])});
+ORD=ORD.slice(0,3).concat(ORD.slice(3).sort(function(a,b){return NOMES[a][1].localeCompare(NOMES[b][1],'pt')}));
+window.idiomaSel=function(){return '<button type="button" class="notranslate idsel" aria-label="Idioma" onclick="event.stopPropagation();abreIdiomas()">'+(NOMES[L]||NOMES.pt)[0]+' ▾</button>'};
+/* lista do próprio jogo: fica deitada junto com a tela */
+window.abreIdiomas=function(){var v=document.getElementById('idl');if(v)v.remove();v=document.createElement('div');v.id='idl';v.className='notranslate';
+ v.innerHTML='<div class="cx"><div class="tp"><b>🌐 Idioma</b><button type="button" class="fx">✕</button></div><div class="ls">'+ORD.map(function(c){return '<button type="button" data-c="'+c+'"'+(c===L?' class="at"':'')+'><b dir="auto">'+NOMES[c][0]+'</b><small>'+NOMES[c][1]+'</small></button>'}).join('')+'</div></div>';
+ v.onclick=function(e){e.stopPropagation();if(e.target===v||e.target.closest('.fx'))return v.remove();var t=e.target.closest('[data-c]');if(!t)return;v.remove();if(t.getAttribute('data-c')!==L)idiomaMuda(t.getAttribute('data-c'))};
+ document.body.appendChild(v)};
 window.idiomaMuda=function(c){if(typeof on!=='undefined'&&on&&!fim){toast('Termine a partida antes de trocar o idioma');return}try{localStorage.setItem('elsgh_lg',c)}catch(e){}location.reload()};
 var lg=document.getElementById('login');if(lg){var d=document.createElement('div');d.style.cssText='text-align:center;margin:8px';d.innerHTML='🌐 '+idiomaSel();lg.appendChild(d)}
 if(L==='pt')return;
@@ -4864,6 +4871,41 @@ $('goConv').onclick=function(){
  P=Object.assign({nome:'Convidado',id:'',amigos:[],reg:0,nivel:1,xp:0,moedas:0,tem:[0],taco:0,foto:'',rec:'',rt:'',correio:[],pend:[],saida:[]},xt({}));P.tut=1;
  tranca(true);telaCheia(0);ir('menu');mostraEst()};
 menu.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('.trancado');if(!el)return;e.stopPropagation();e.preventDefault();toast('🔒 Crie uma conta para liberar')},true);
+})();
+</script>
+<style>
+#idl{position:fixed;left:0;top:0;width:100%;height:100%;z-index:100001;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+@media (orientation:portrait){#idl{width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+#idl .cx{width:min(720px,92%);height:92%;display:flex;flex-direction:column;background:#0d1b3d;border:2px solid #f2b91c;border-radius:18px;overflow:hidden;color:#fff}
+#idl .tp{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font-size:18px;color:#ffd45a}
+html body #idl button{margin:0;min-width:0;min-height:0;width:auto;box-shadow:none;text-shadow:none;cursor:pointer}
+html body #idl .fx{background:#c0392b;color:#fff;border:0;border-radius:50%;width:34px;height:34px;padding:0;font-size:16px}
+#idl .ls{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;padding:0 10px 10px}
+html body #idl .ls button{display:flex;flex-direction:column;align-items:center;gap:2px;background:#14285c;color:#fff;border:1px solid #2f74d8;border-radius:10px;padding:8px 4px}
+#idl .ls b{font-size:15px}#idl .ls small{font-size:11px;opacity:.7}
+html body #idl .ls button.at{background:#f2b91c;color:#201500;border-color:#fff3b0}
+body.semnet #login #lgIni button:not(#goConv)::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);border-radius:30px;color:#fff;font-size:18px}
+#avisoNet{display:none;position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:7;white-space:nowrap;background:#b3261e;color:#fff;border-radius:20px;padding:6px 14px;font:800 13px system-ui,sans-serif}
+body.semnet #login #avisoNet{display:block}
+#toast{width:max-content;max-width:min(90vw,420px);text-align:center}
+</style>
+<script>
+/* sem internet: só dá para entrar como convidado (nada de entrar, criar ou restaurar conta) */
+(function(){
+var MSG='📴 Sem internet: entre como convidado',ultimo=true,vez=0;
+var av=document.createElement('div');av.id='avisoNet';av.textContent=MSG;$('login').appendChild(av);
+function testa(){if(navigator.onLine===false)return Promise.resolve(false);return new Promise(function(ok){var t=setTimeout(function(){ok(false)},8000);fetch((FB_URL||'https://0.peerjs.com/')+'?t='+Date.now(),{mode:'no-cors',cache:'no-store'}).then(function(){clearTimeout(t);ok(true)},function(){clearTimeout(t);ok(false)})})}
+function marca(tem){var voltou=tem&&!ultimo;ultimo=tem;document.body.classList.toggle('semnet',!tem);
+ if(!$('login').classList.contains('on'))return;
+ if(!tem){if(modoLg)lgModo(null)}
+ else if(voltou&&!modoLg&&window.alOk)autoLogin()}
+function verifica(){var v=++vez;return testa().then(function(tem){if(v===vez)marca(tem);return tem})}
+['loginConta','restaura','recupera'].forEach(function(nome){var f=window[nome];if(typeof f!=='function')return;
+ window[nome]=function(){var eu=this,a=arguments;return verifica().then(function(tem){if(tem)return f.apply(eu,a)})}});
+$('login').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#lgIni button:not(#goConv),#btnOk,#btnReenv');if(!b||!document.body.classList.contains('semnet'))return;e.stopPropagation();e.preventDefault();toast(MSG);verifica()},true);
+addEventListener('online',verifica);addEventListener('offline',function(){vez++;marca(false)});
+setInterval(function(){if($('login').classList.contains('on')&&!document.hidden)verifica()},5000);
+verifica();
 })();
 </script>
 </body></html>
