@@ -4517,7 +4517,7 @@ function ajusta_(){if(!aberto())return;var W_=R.clientWidth,H_=R.clientHeight,em
 function desenha(){var sg=function(on,fn,t){return'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+t+'</button>'},o=function(k,v,t){return sg(CFG[k]===v,"setOpt('"+k+"',"+v+")",t)},gq=function(k,v,t){return sg((k?CFG.f:CFG.g)===v,'setCfg('+k+','+v+')',t)},row=function(l,c,cl){return'<div class="cfr"><span>'+l+'</span><div class="cfg '+(cl||'')+'">'+c+'</div></div>'},bl=function(h){return'<div class="bl">'+h+'</div>'};
 var img=bl(row('🖥️ Gráficos',gq(0,0,'Baixo')+gq(0,1,'Médio')+gq(0,2,'Alto')))+bl(row('⏱️ Quadros',gq(1,30,'30 FPS')+gq(1,60,'60 FPS')))+bl(row('🎨 Cor da mesa',o('p',0,'🔵')+o('p',1,'🟢')+o('p',2,'🟣')+o('p',3,'🔴'),'cor')+'<p class="nt">Baixo e 30 FPS gastam menos bateria. Alto e 60 FPS deixam o jogo mais bonito e fluido.</p>');
 var som_=bl('<h3>🔊 Som</h3>'+row('Som do jogo',sg(!mudo,'som();abreConfig()',mudo?'Desligado':'Ligado'))+row('Música',o('mu',1,'Ligar')+o('mu',0,'Desligar'))+row('Volume da música',o('mv',.25,'Baixo')+o('mv',.5,'Médio')+o('mv',.85,'Alto'))+row('Testar áudio','<button onclick="testaSom()">🔔 Testar</button>'));
-var T=[['g','🖥️','Gráficos',img+som_],['j','🎮','Jogabilidade',bl(row('📳 Vibração',o('vb',1,'Ligar')+o('vb',0,'Desligar'))+row('Tempo por tacada','<b>50 segundos</b>'))],['s','🔊','Som',som_],['n','🔔','Notificações',bl('<p class="nt">Em breve.</p>')],['i','🌐','Idioma',bl(row('Idioma do jogo','<button class="on">Português</button>')+'<p class="nt">Outros idiomas em breve.</p>')],['p','🛡️','Privacidade',bl('<h3>👤 Conta</h3><button class="big" onclick="abreBackup()">💾 Backup da conta</button><button class="big" onclick="recPainel()">🔐 Recuperação</button><button class="big red" onclick="pedeSair()">🚪 Sair da conta</button>')],['a','ℹ️','Sobre o Jogo',bl('<h3>EL SGH Sinuca 8 Ball</h3><p class="nt">Jogue contra o computador, no mesmo aparelho ou online 1 contra 1.</p><p class="nt">Versão 22/12</p>')]];
+var T=[['g','🖥️','Gráficos',img+som_],['j','🎮','Jogabilidade',bl(row('📳 Vibração',o('vb',1,'Ligar')+o('vb',0,'Desligar'))+row('Tempo por tacada','<b>50 segundos</b>'))],['s','🔊','Som',som_],['n','🔔','Notificações',bl('<p class="nt">Em breve.</p>')],['i','🌐','Idioma',bl(row('Idioma do jogo',idiomaSel())+'<p class="nt">Tradução automática. Precisa de internet.</p>')],['p','🛡️','Privacidade',bl('<h3>👤 Conta</h3><button class="big" onclick="abreBackup()">💾 Backup da conta</button><button class="big" onclick="recPainel()">🔐 Recuperação</button><button class="big red" onclick="pedeSair()">🚪 Sair da conta</button>')],['a','ℹ️','Sobre o Jogo',bl('<h3>EL SGH Sinuca 8 Ball</h3><p class="nt">Jogue contra o computador, no mesmo aparelho ou online 1 contra 1.</p><p class="nt">Versão 22/12</p>')]];
 var m=C.querySelector('main'),y=m&&m.dataset.a===aba?m.scrollTop:0;
 C.innerHTML='<div class="cx"></div><h2>⚙️ Configurações</h2><button class="x" aria-label="Fechar">✕</button><nav>'+T.map(function(t){return'<button data-a="'+t[0]+'" class="'+(t[0]===aba?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</nav><div class="mk">EL SGH<small>SINUCA 8 BALL</small></div><main data-a="'+aba+'">'+T.filter(function(t){return t[0]===aba})[0][3]+'</main><button class="sal">💾 Salvar Configurações</button>';
 C.querySelector('main').scrollTop=y;
@@ -4770,4 +4770,54 @@ function vsPC(n,a){
 <script>
 (function(){var tb=telaBusca;telaBusca=function(){tb();var e=document.getElementById('busca');if(!e||e.querySelector('.bx-x'))return;var b=document.createElement('button');b.type='button';b.className='bx-x';b.textContent='✕';b.setAttribute('aria-label','Sair da busca');b.onclick=pararFila;e.appendChild(b)}})();
 </script>
+<!-- Idiomas: tradução automática da interface -->
+<script>
+(function(){
+var COD='pt af sq de am ar hy as ay az bm eu be bn bho my bs bg km kn ca kk ceb zh-CN zh-TW sn si ko co ht hr ku ckb da dv doi sk sl es eo et ee fi fr fy gd gl cy ka el gn gu ha haw iw hi hmn nl hu ig ilo id en ga is it ja jw lo la lv ln lt lg lb mk ml ms mai mg mt mi mr lus mn ne no ny or om ps fa pl pa qu ky rw ro ru sm sa nso sr st sd so sw su sv tg th tl ta tt cs te ti ts tr tk ak uk ug ur uz vi xh yi yo zu gom kri mni-Mtei'.split(' ');
+var L='pt';try{L=localStorage.getItem('elsgh_lg')||'pt'}catch(e){}
+function nome(c){var x={iw:'he',jw:'jv'}[c]||c;try{var n=new Intl.DisplayNames([x],{type:'language'}).of(x);if(n&&n!==x)return n}catch(e){}try{return new Intl.DisplayNames(['pt'],{type:'language'}).of(x)}catch(e){return c}}
+window.idiomaSel=function(){return '<select class="notranslate idsel" aria-label="Idioma" onchange="idiomaMuda(this.value)">'+COD.map(function(c){return '<option value="'+c+'"'+(c===L?' selected':'')+'>'+nome(c)+'</option>'}).join('')+'</select>'};
+window.idiomaMuda=function(c){if(typeof on!=='undefined'&&on&&!fim){toast('Termine a partida antes de trocar o idioma');return}try{localStorage.setItem('elsgh_lg',c)}catch(e){}location.reload()};
+var lg=document.getElementById('login');if(lg){var d=document.createElement('div');d.style.cssText='text-align:center;margin:8px';d.innerHTML='🌐 '+idiomaSel();lg.appendChild(d)}
+if(L==='pt')return;
+var K='elsgh_tr_'+L,C={},fila={},rodando=0,espera=0,salva=0;try{C=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+/* nomes de jogadores, conversas e campos digitados não são enviados */
+var PULA='script,style,textarea,select,.notranslate,[data-uid],#bolha,[contenteditable]';
+function parte(t){var n=[],k=t.replace(/\s+/g,' ').trim().replace(/EL SGH|\d+(?:[.,:\/]\d+)*/g,function(m){n.push(m);return '{'+(n.length-1)+'}'});return{k:k,n:n}}
+function privado(k){var x=[];try{x=[P&&P.nome,opp&&opp.nome]}catch(e){}return x.some(function(v){return v&&String(v).length>1&&k.indexOf(v)>=0})}
+function aplica(alvo,attr){var el=attr?alvo:alvo.parentElement;if(!el||el.closest(attr?'.notranslate':PULA))return;
+ var v=attr?alvo.getAttribute(attr):alvo.nodeValue;if(!v||!/\p{L}{2}/u.test(v)||alvo['_t'+(attr||'')]===v)return;
+ var p=parte(v);if(p.k.length>600||privado(p.k))return;
+ var r=C[p.k];if(r===undefined){(fila[p.k]=fila[p.k]||[]).push([alvo,attr]);agenda();return}
+ r=r.replace(/\{(\d+)\}/g,function(m,i){return p.n[i]!==undefined?p.n[i]:m});
+ var novo=v.match(/^\s*/)[0]+r+v.match(/\s*$/)[0];alvo['_t'+(attr||'')]=novo;attr?alvo.setAttribute(attr,novo):alvo.nodeValue=novo}
+function varre(n){if(n.nodeType===3)return aplica(n);if(n.nodeType!==1)return;
+ var w=document.createTreeWalker(n,4),x,l=[];while(x=w.nextNode())l.push(x);l.forEach(function(t){aplica(t)});
+ [n].concat([].slice.call(n.querySelectorAll('[placeholder]'))).forEach(function(e){if(e.hasAttribute('placeholder'))aplica(e,'placeholder')})}
+function agenda(){if(!rodando&&!espera)espera=setTimeout(envia,120)}
+function envia(){espera=0;var ks=[],tam=0;for(var k in fila){if(ks.length&&tam+k.length>1200)break;ks.push(k);tam+=k.length}if(!ks.length)return;rodando=1;
+ fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl='+L+'&dt=t&q='+encodeURIComponent(ks.join('\n'))).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
+  var t=j[0].map(function(s){return s[0]}).join('').split('\n');
+  ks.forEach(function(k,i){var alvos=fila[k]||[];delete fila[k];C[k]=t.length===ks.length&&t[i].trim()?t[i].trim():k;alvos.forEach(function(a){aplica(a[0],a[1])})});
+  clearTimeout(salva);salva=setTimeout(function(){try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}},800);rodando=0;agenda()
+ }).catch(function(){rodando=0;espera=setTimeout(envia,15000)})}
+document.documentElement.lang=L;
+new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')aplica(m.target);else if(m.type==='attributes')aplica(m.target,'placeholder');else m.addedNodes.forEach(varre)})}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
+varre(document.body);
+})();
+</script>
+<style>.idsel{font-size:16px;padding:8px;border-radius:8px;max-width:220px}</style>
+<!-- login sem imagens duplicadas; criar conta cabe na tela -->
+<style>
+html body #login.tela.entrar,html body #login.tela.outro{background:radial-gradient(circle at 50% 30%,#143a7a,#050a18 75%)!important}
+html body #login.tela.outro{justify-content:safe center;overflow-y:auto;gap:4px;padding-top:6px;padding-bottom:6px}
+html body #login.outro h1{display:none}
+html body #login.outro #lgTit{margin:0;font-size:18px}
+html body #login.outro #lgForm{gap:5px;flex:none}
+html body #login.outro #lgForm input{min-height:0;height:38px;margin:0;box-sizing:border-box}
+html body #login.outro #lgForm button{min-height:0;margin:0;padding-top:8px;padding-bottom:8px}
+.lg-idioma{position:absolute;left:10px;top:10px;z-index:6}
+.lg-idioma .idsel{font-size:13px;padding:5px;max-width:130px}
+</style>
+<script>(function(){var s=document.querySelector('#login .idsel');if(s)s.parentNode.className='lg-idioma',s.parentNode.style.cssText=''})();</script>
 </body></html>
