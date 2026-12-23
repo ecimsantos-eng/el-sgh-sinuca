@@ -708,11 +708,11 @@ var bjOrd=[];
 function bandeja(){var H_=$('jogo').clientHeight,k=bolas.map(function(q){return q.dentro?1:0}).join('')+'|'+JW+'|'+H_;if(k===bjK)return;bjK=k;
 if(!bjE){bjE=document.createElement('div');bjE.id='bj';$('jogo').append(bjE)}
 var caidas=bolas.filter(q=>q.n>0&&q.dentro).map(q=>q.n);bjOrd=bjOrd.filter(n=>caidas.indexOf(n)>=0);caidas.forEach(n=>{if(bjOrd.indexOf(n)<0)bjOrd.push(n)});
-var sz=Math.max(14,Math.min(23,Math.floor((H_-58-8-84)/8)-3)),h='<div class="bjc">BOLAS<br>JÁ CAÍDAS<b>'+bjOrd.length+'</b>/ 15</div><div class="bjl">';
+var sz=Math.max(12,Math.min(18,Math.floor((H_-56-30-46)/15)-1)),h='<div class="bjc"><b>'+bjOrd.length+'</b>/15</div><div class="bjl">';
 bjOrd.forEach(n=>{var c=cores[n];h+='<i style="width:'+sz+'px;height:'+sz+'px;background:'+(n>8?'linear-gradient(#f6f3ea 24%,'+c+' 24% 76%,#f6f3ea 76%)':c)+'"><u>'+n+'</u></i>'});bjE.innerHTML=h+'</div>';
-var els=bjE.querySelectorAll('i');bjOrd.forEach(function(n,i){var q=bolas.find(o=>o.n===n),el=els[i];if(!q||!q.t||!el.animate)return;var d=q.t+450-Date.now();if(d<-1000)return;
-var p=pj(q.px,q.py,0),dx=PJX+p[0]/dpr-(bjE.offsetLeft+el.offsetLeft+sz/2),dy=PJY+p[1]/dpr-(bjE.offsetTop+el.offsetTop+sz/2);
-el.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate(-900deg)',opacity:0},{opacity:1,offset:.08},{transform:'translate(0px,'+dy*.35+'px) rotate(-280deg)',offset:.65},{transform:'none',opacity:1}],{duration:1000,delay:d,easing:'ease-in-out',fill:'backwards'})})}
+var els=bjE.querySelectorAll('i'),tubo=bjE.querySelector('.bjl');bjOrd.forEach(function(n,i){var q=bolas.find(o=>o.n===n),el=els[i];if(!q||!q.t||!el.animate)return;var d=q.t+450-Date.now();if(d<-1000)return;
+var dy=tubo.offsetTop+3-el.offsetTop;
+el.animate([{transform:'translateY('+dy+'px) rotate(0deg)',opacity:0},{opacity:1,offset:.08},{transform:'translateY(0px) rotate(900deg)',offset:.82},{transform:'translateY(-6px) rotate(860deg)',offset:.91},{transform:'translateY(0px) rotate(720deg)',opacity:1}],{duration:1000,delay:d,easing:'ease-in',fill:'backwards'})})}
 /* modos */
 function jogarLocal(){if(P&&!P.tut)return tutorial(jogarLocal);ia=false;on=false;ir('jogo');iniciar()}
 var ausI=0;
@@ -824,7 +824,7 @@ function minhaVez(){return !movendo&&!fim&&!lunge&&!bolas[0].dentro&&!(ia&&vez==
 function arred(v){return Math.round(v*1e4)/1e4}
 function bate(a,f,sx,sy){bolas.forEach(q=>{q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100;q.vx=q.vy=q.sx=q.sy=0});var b=bolas[0];quebra=bolas.some(q=>q.n===1&&!q.dentro&&Math.abs(q.x-W*.68)<.1&&Math.abs(q.y-H/2)<.1);if(on&&apQuer&&opp&&opp.ap&&!apLock){apLock=1;P.ap=1;guarda();apUi()}b.dx=arred(Math.cos(a));b.dy=arred(Math.sin(a));b.vx=b.dx*f;b.vy=b.dy*f;b.v0=f;b.sx=sx;b.sy=sy;jog++;movendo=true;pendE=null;tmov=Date.now();pk=[];prim=null;tri=false;mao=false;sTaco(f,b.x)}
 function disparar(){if(!minhaVez()||pot<6)return setPot(0);var f=2+pot/100*26,a=ang,sx=spin.x,sy=spin.y;lunge=Date.now();lungeP=pot*.9;var B=bolas;setTimeout(()=>{lunge=0;if(B!==bolas||fim||!jogoOn)return setPot(0);if(sala)sala.emit('tiro',{a:a,f:f,sx:sx,sy:sy,x:bolas[0].x,y:bolas[0].y});bate(a,f,sx,sy);setPot(0)},95)}
-function setPot(v){pot=v;$('pmk').style.top='calc((100% - 32px) * '+v/100+')'}
+function setPot(v){pot=v;$('pmk').style.top='calc((100% - 22px) * '+v/100+')'}
 /* física */
 var tri=false;function RC(h){return .93-Math.min(.12,h*.004)}
 function parede(b,np){var lo=np?M-R:M+R,hx=np?W-M+R:W-M-R,ly=lo,hy=np?H-M+R:H-M-R,h=0;
@@ -1064,7 +1064,7 @@ function loop(t){requestAnimationFrame(loop);var md=CFG.f===30?33.3:16.67;if(t-(
 /* entrada */
 function pos(e){var sx=rot?e.clientY:e.clientX,sy=rot?innerWidth-e.clientX:e.clientY,w=pjInv((sx-PJX)*dpr,(sy-PJY)*dpr);return{sx:sx,sy:sy,x:w.x,y:w.y}}
 function ajusta(){if(!cv)return;var vw=innerWidth,vh=EH();rot=vh>vw;var SW=rot?vh:vw,SH=rot?vw:vh,j=$('jogo').style;j.width=SW+'px';j.height=SH+'px';j.transform=rot?'translateX('+vw+'px) rotate(90deg)':'none';
-var TQ=SW>=700?1:0,LP=TQ?122:68,RP=136,aw=SW-LP-RP,ah=SH-TB-8;if(!(aw>40&&ah>40))return;dpr=Math.min([1,2,3][CFG.g],devicePixelRatio||1);JW=SW;if(aw*ah*dpr*dpr>4e6)dpr=Math.sqrt(4e6/(aw*ah));
+var TQ=SW>=700?1:0,LP=TQ?122:68,RP=74,aw=SW-LP-RP,ah=SH-TB-8;if(!(aw>40&&ah>40))return;dpr=Math.min([1,2,3][CFG.g],devicePixelRatio||1);JW=SW;if(aw*ah*dpr*dpr>4e6)dpr=Math.sqrt(4e6/(aw*ah));
 var pts=[[0,0,0],[W,0,0],[0,H,0],[W,H,0],[0,H,-46],[W,H,-46]],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;PJ.f=1;PJ.ox=PJ.oy=0;pts.forEach(function(p){var q=pj(p[0],p[1],p[2]);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
 var CW=Math.round(aw*dpr),CH=Math.round(ah*dpr);PJ.f=Math.min(CW/(x1-x0),CH/(y1-y0))*.985;PJ.ox=CW/2-PJ.f*(x0+x1)/2;PJ.oy=CH/2-PJ.f*(y0+y1)/2;PJX=LP;PJY=TB;cox=LP+(PJ.ox+PJ.f*x0)/dpr;cw=PJ.f*(x1-x0)/dpr;coy=TB+(PJ.oy+PJ.f*y0)/dpr;
 cv.style.left=LP+'px';cv.style.top=TB+'px';cv.style.width=aw+'px';cv.style.height=ah+'px';var k_=CW+'|'+CH+'|'+CFG.g+'|'+CFG.p;if(k_!==ajK||!tbl){ajK=k_;cv.width=CW;cv.height=CH;try{cx.imageSmoothingQuality=CFG.g?'high':'low'}catch(e){}tbl=mkTbl()}}
@@ -4517,5 +4517,17 @@ window.giraRoleta=function(){var antes=rolBusy;gira();if(antes||!rolBusy)return;
 #bj .bjl{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px;padding:5px 2px;overflow:visible}
 #bj i{border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset -2px -3px 5px #0007,inset 2px 2px 4px #fff5}
 #bj u{text-decoration:none;font:800 8px system-ui,sans-serif;background:#fff;color:#111;border-radius:50%;width:12px;height:12px;line-height:12px}
+</style>
+<style id="v-menor">
+#bj{right:8px!important;top:56px!important;bottom:30px!important;width:26px!important;gap:3px!important}
+#bj .bjc,#bj .bjl{border-width:1px!important;border-radius:9px!important}
+#bj .bjc{padding:2px 0!important;font-size:8px!important}#bj .bjc b{font-size:14px!important}
+#bj .bjl{flex-direction:column-reverse;flex-wrap:nowrap!important;justify-content:flex-start;align-items:center;gap:1px!important;padding:2px 0!important;overflow:hidden!important}
+#bj i{flex:none}#bj u{width:10px!important;height:10px!important;line-height:10px!important;font-size:7px!important}
+#jogo #dir{right:38px}
+#jogo #pwr,html.ilha #jogo #pwr{left:47px!important;width:20px!important;top:125px!important;bottom:45px!important;border-width:2px!important}
+html:not(.ilha) #jogo #pwr{left:12px!important}
+#jogo #pmk{width:22px;height:22px!important;margin-left:-11px}
+#jogo #pwr::before{left:-13px;font-size:9px}
 </style>
 </body></html>
