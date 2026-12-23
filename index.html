@@ -1112,7 +1112,8 @@ bt(vzMudo?'🎤 Ligar microfone':'🔇 Mutar microfone',vzMuta);bt('📴 Desliga
 function vzMuta(){if(!vzLive())return;vzMudo=vzMudo?0:1;vzMic.getTracks().forEach(function(t){t.enabled=!vzMudo});vzBtn(vzMudo?'🔇':'🎧',vzMudo?'#7a1c1c':'#1c7a2e');toast(vzMudo?'Microfone mutado':'Microfone ligado');var au=vzAudio();if(au.srcObject&&au.paused)au.play().catch(function(){})}
 function vzFim(){vzMenuFecha();clearTimeout(vzT);vzParaMon();var c=vzCall,p=vzPend;vzCall=vzPend=null;try{if(c)c.close()}catch(e){}try{if(p)p.close()}catch(e){}vzSolta();if(vzAud){try{vzAud.pause()}catch(e){}vzAud.srcObject=null}vzMudo=0;vzBanner(0);vzBtn('🎧','')}
 function vzLiga(c){clearTimeout(vzT);vzCall=c;vzPend=null;vzBanner(0);var got=0;
- vzT=setTimeout(function(){if(!got&&vzCall===c){vzCall=null;try{c.close()}catch(e){}vzBtn('🎧','');toast('O amigo não atendeu o fone. Toque em 🎧 para tentar de novo')}},30000);
+ vzT=setTimeout(function(){if(!got&&vzCall===c){vzCall=null;try{c.close()}catch(e){}vzBtn('🎧','');toast('O amigo não atendeu o fone. Toque em 🎧 para tentar de novo')}},90000);
+ var pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',function(){if(pc.iceConnectionState==='failed'&&vzCall===c){vzFim();toast('A voz não passou entre as duas redes. Tentem os dois no mesmo Wi-Fi')}});
  c.on('stream',function(st){if(got)return;got=1;clearTimeout(vzT);var a=vzAudio();a.removeAttribute('src');a.srcObject=st;var pl=a.play();if(pl&&pl.catch)pl.catch(function(){toast('Toque em 🎧 para ouvir o amigo')});vzMonitora(st);vzBtn(vzMudo?'🔇':'🎧','#1c7a2e');toast('Voz conectada! Pode falar')});
  c.on('close',function(){clearTimeout(vzT);if(vzCall===c){vzCall=null;vzMenuFecha();vzParaMon();vzSolta();vzMudo=0;vzBtn('🎧','');toast('Voz encerrada. Toque em 🎧 para ligar de novo')}});
  c.on('error',function(){if(vzCall===c){vzCall=null;vzParaMon();vzBtn('🎧','')}})}
