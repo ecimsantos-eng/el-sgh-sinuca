@@ -5876,6 +5876,16 @@ async function sghAuth(id,senha,k){try{if(!id||!senha||!k)return false;
 var corpo=JSON.stringify({email:'j'+id+'@jogador.elsgh-sinuca.firebaseapp.com',password:'sgh:'+senha,returnSecureToken:true});
 async function pede(a){var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+a+'?key='+SGH_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:corpo});return r.ok?r.json():null}
 var u=await pede('signInWithPassword')||await pede('signUp');if(!u||!u.idToken)return false;
+sghGuarda({k:k,r:u.refreshToken,t:u.idToken,e:Date.now()+3300000});
 var url=fbU('contas/'+encodeURIComponent(k)+'/uid');url+=(url.indexOf('?')<0?'?':'&')+'auth='+u.idToken;
 var w=await fetch(url,{method:'PUT',body:JSON.stringify(u.localId)});return w.ok}catch(e){return false}}</script>
+<script>/* Etapa 2: envia a identidade nas chamadas ao banco. Se falhar, segue como antes. */
+var SGH_S=null;try{SGH_S=JSON.parse(localStorage.getItem('elsgh_fbauth'))}catch(e){}
+function sghGuarda(v){SGH_S=v;try{v?localStorage.setItem('elsgh_fbauth',JSON.stringify(v)):localStorage.removeItem('elsgh_fbauth')}catch(e){}}
+(function(){var f0=window.fetch.bind(window),renovando=null;
+function renova(){if(!renovando){var s=SGH_S;renovando=f0('https://securetoken.googleapis.com/v1/token?key='+SGH_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.r)}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&SGH_S===s)sghGuarda({k:s.k,r:j.refresh_token,t:j.id_token,e:Date.now()+3300000})}).catch(function(){}).then(function(){renovando=null})}return renovando}
+window.fetch=function(u,o){if(typeof u!=='string'||!FB_URL||u.indexOf(FB_URL)!==0||u.indexOf('auth=')>=0||(o&&o.mode==='no-cors')||!SGH_S||SGH_S.k!==contaKey)return f0(u,o);
+return (Date.now()<SGH_S.e?Promise.resolve():renova()).then(function(){if(!SGH_S||Date.now()>=SGH_S.e)return f0(u,o);
+return f0(u+(u.indexOf('?')<0?'?':'&')+'auth='+SGH_S.t,o).then(function(r){if(r.status!==401)return r;SGH_S.e=0;return f0(u,o)})})};
+var sai=window.sairConta;if(sai)window.sairConta=function(){sghGuarda(null);return sai.apply(this,arguments)}})();</script>
 </body></html>
