@@ -315,6 +315,7 @@ var t0=Date.now(),iv=setInterval(function(){var b=document.getElementById('spb')
 <button class="tb" onclick="loja()"><span class="ic">🏒</span>Tacos</button>
 <button class="tb gold" onclick="abreRank()"><span class="ic">⭐</span>Classificação</button>
 <button class="tb" onclick="loja()"><span class="ic">🛒</span>Loja</button>
+<button class="tb" onclick="inventario()"><span class="ic">🎒</span>Itens</button>
 <button class="tb" onclick="abreDiamantes()"><span class="ic">💎</span><b id="dmn" style="color:#7fe9ff;font-size:15px">0</b></button><div class="tb coin" onclick="loja()" style="cursor:pointer"><span class="ic">🪙</span><b id="pm"></b><i class="plus">+</i></div>
 </div>
 <div class="logo">EL SGH<small>SINUCA 8 BALL</small></div>
@@ -442,11 +443,11 @@ var ljA='t';
 function lojaAba(a){ljA=a;loja()}
 function loja(){if(!P)carrega();var A=[['t','🥢','Tacos'],['a','💍','Anéis'],['s','🥤','Sucos'],['m','🎱','Mesas'],['v','👤','Avatares']],h='';
 var nav=A.map(a=>'<button class="'+(a[0]===ljA?'on':'')+'" onclick="lojaAba(\''+a[0]+'\')"><i>'+a[1]+'</i>'+a[2]+'</button>').join('');
-if(ljA==='t'){TACOS.slice().sort((a,b)=>(a.dm?1e6+a.dm:a.preco)-(b.dm?1e6+b.dm:b.preco)).forEach(t=>{var tem=P.tem.indexOf(t.id)>=0,eq=P.taco===t.id;h+='<div class="lc"><b>'+t.nome+'</b><div class="lv"><img alt="" src="'+tacoImg(t)+'"></div><small>⌖ mira '+t.mira+'</small><button class="'+(eq?'eq':'')+'" onclick="'+(tem?'equipa':(t.dm?'compraDmTaco':'compra'))+'('+t.id+')">'+(eq?'✅ Equipado':tem?'Equipar':(t.dm?t.dm+' 💎':'🪙 '+t.preco))+'</button></div>'});h+='<div class="lc"><b>Caixa surpresa</b><div class="lv lg_">🎁</div><small>prêmio aleatório</small><button onclick="caixa()">🪙 300</button></div>'}
+if(ljA==='t'){var br=function(n,v){var g='';for(var i=0;i<10;i++)g+='<i'+(i<v?' class="on"':'')+'></i>';return'<div class="bar"><span>'+n+'</span><p>'+g+'</p></div>'},nf=n=>n.toLocaleString('pt-BR');TACOS.slice().sort((a,b)=>(a.dm?1e6+a.dm:a.preco)-(b.dm?1e6+b.dm:b.preco)).forEach(t=>{var tem=P.tem.indexOf(t.id)>=0,eq=P.taco===t.id,v=Math.min(10,Math.round(t.mira/66));h+='<div class="lc tc'+(eq?' sel':'')+'"><b>'+t.nome+'</b><div class="lv"><img alt="" src="'+tacoImg(t)+'"></div>'+br('Precisão',v)+br('Força',Math.max(1,v-1))+'<button class="'+(eq?'eq':'')+'" onclick="'+(tem?'equipa':(t.dm?'compraDmTaco':'compra'))+'('+t.id+')">'+(eq?'✔ Equipado':tem?'Equipar':'Comprar<span>'+(t.dm?'💎 '+nf(t.dm):'🪙 '+nf(t.preco))+'</span>')+'</button></div>'});h+='<div class="lc tc"><b>Caixa surpresa</b><div class="lv lg_">🎁</div><small>Prêmio aleatório</small><button onclick="caixa()">Abrir<span>🪙 300</span></button></div>'}
 else if(ljA==='m'){['Azul','Verde','Roxa','Vermelha'].forEach((n,k)=>{h+='<div class="lc"><b>Mesa '+n+'</b><div class="lv"><span style="background:'+PANOS[k][1]+'"></span></div><small>grátis</small><button class="'+(CFG.p===k?'eq':'')+'" onclick="setOpt(\'p\','+k+');loja()">'+(CFG.p===k?'✅ Equipada':'Equipar')+'</button></div>'})}
 else if(ljA==='v')h=skinHtml();
 else h='<p class="lbv">Em breve.</p>';
-var it=$('itens'),x=it.dataset.a===ljA?it.scrollLeft:0;$('ljN').innerHTML=nav;$('ljL').innerHTML=nav;it.innerHTML=h;it.dataset.a=ljA;it.scrollLeft=x;$('lojaw').classList.add('on')}
+var it=$('itens'),x=it.dataset.a===ljA?it.scrollLeft:0;document.querySelector('#caixa h3').textContent='🎱 Loja de '+A.find(a=>a[0]===ljA)[2];$('ljN').innerHTML=nav;$('ljL').innerHTML=nav;it.innerHTML=h;it.dataset.a=ljA;it.scrollLeft=x;$('lojaw').classList.add('on')}
 function compra(i){var t=TACOS[i];if(P.moedas<t.preco)return toast('Moedas insuficientes');P.moedas-=t.preco;P.tem.push(i);P.taco=i;guarda();mostraEst();loja();toast(t.nome+' comprado!');conquistas()}
 function equipa(i){P.taco=i;guarda();mostraEst();loja()}
 function registra(w){if(!w||(on&&!meu))return;if(on&&meu&&opp&&opp.id)dmApi('partida',{op:opp.id,venceu:w===meu}).then(function(){rkC=null}).catch(function(){});try{regMis(w)}catch(er){}try{evFim(w)}catch(er){}var e=est(),g=0,x=0;if(ia){if(w===1){e.cv=(e.cv||0)+1;g=[30,60,100,200][iaNv];x=[12,25,40,60][iaNv]}else{e.cd=(e.cd||0)+1;g=0;x=8}}else if(on){if(w===meu){e.v=(e.v||0)+1;g=100;x=40}else{e.d=(e.d||0)+1;g=0;x=15}}else{e['l'+w]=(e['l'+w]||0)+1;g=0;x=20}if(ia||on){e.sw=(ia?w===1:w===meu)?(e.sw||0)+1:0}P.est=e;if(on&&sala)try{sala.presence({v:e.v||0,d:e.d||0})}catch(er){}var ap=0;if(on&&apLock){ap=w===meu?apLock:-apLock;apLock=0;P.ap=0;apQuer=0}var up=ganha(g+ap,x);if(ap&&sala)try{sala.presence({m:P.moedas,ap:0})}catch(er){}setTimeout(()=>{aviso((g?'+'+g+' moedas, ':'')+'+'+x+' XP'+(up?' | Nível '+up+'!':'')+(ap>0?' | Aposta ganha: +'+ap:ap<0?' | Aposta perdida: '+ap:''),4500);if($('pm'))$('pm').textContent=P.moedas;hud()},2200)}
@@ -4919,6 +4920,22 @@ window.giraRoleta=function(){var antes=rolBusy;gira();if(antes||!rolBusy)return;
 #pmk{left:50%!important;right:auto!important;bottom:auto!important;top:0;width:32px;height:32px!important;margin-left:-16px;border-radius:50%;border:2px solid #eee!important;box-sizing:border-box;background:conic-gradient(#fff,#8d949c,#eee,#8d949c,#fff)!important;box-shadow:0 2px 6px #000}
 @media (orientation:portrait){html body #prfo{inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
 </style>
+<style id="v-loja-elite">
+#lojaw #caixa{width:min(97%,900px)!important;border-radius:18px;padding:8px 10px!important;background:radial-gradient(120% 80% at 50% 0,#241c0e,#0a0908 60%)!important;box-shadow:0 0 0 1px #000,0 0 22px #d9a62e88,inset 0 0 0 1px #ffe9a055}
+#lojaw #caixa h3{font:italic 700 22px Georgia,serif;color:#f6d27a;text-align:left;padding-left:8px;text-shadow:0 2px 3px #000}
+#caixa nav button{font:700 13px Georgia,serif;color:#eee;background:linear-gradient(#1d1a13,#0d0c09);border:1px solid #7a5f24;border-radius:10px}
+#caixa nav button.on{background:linear-gradient(#ffe58a,#d99a12);color:#1c1100;border-color:#ffe9a0;box-shadow:0 0 10px #e5a40099}
+#lojaw #ljL{width:64px}
+#lojaw .tc{flex:0 0 max(108px,calc((100% - 30px)/6));box-sizing:border-box;min-height:0;border:1px solid #8a6a26;border-radius:12px;background:radial-gradient(90% 55% at 50% 35%,#2b2820,#0a0a08 75%)}
+#lojaw .tc.sel{border:2px solid #63e05a;box-shadow:inset 0 0 12px #3fbf3a66}
+#lojaw .tc>b{font:italic 700 12px Georgia,serif;color:#fff;min-height:28px;display:flex;align-items:center;justify-content:center}
+#lojaw .tc .lv img{width:105cqh;transform:translate(-50%,-50%) rotate(110deg);filter:drop-shadow(0 0 5px #000)}
+.bar{width:100%;text-align:left;font:700 9px system-ui;color:#eee}
+.bar p{display:flex;gap:1px;margin:1px 0 0}.bar i{flex:1;height:5px;border-radius:1px;background:#3a3730}.bar i.on{background:linear-gradient(#ffe58a,#d99a12)}
+#lojaw .tc button{min-height:36px;font:italic 700 12px Georgia,serif;line-height:1.25;border:1px solid #ffe9a0}
+#lojaw .tc button span{display:block}
+#lojaw .tc button.eq{background:linear-gradient(#17631c,#082e0b);color:#fff;border-color:#63e05a}
+</style>
 <style id="v-bandeja">
 #bj{position:absolute;right:74px;top:56px;bottom:8px;width:58px;display:flex;flex-direction:column;gap:5px;pointer-events:none;z-index:5;color:#fff;text-align:center;font-family:system-ui,sans-serif}
 #bj .bjc,#bj .bjl{border:2px solid #d9a62e;border-radius:14px;background:#08080ae6;box-shadow:0 0 8px #d9a62e66}
@@ -5136,7 +5153,7 @@ html body.convidado #menu #est{display:none}
 <script>
 (function(){
 var menu=$('menu');
-function livre(el){var o=el.getAttribute('onclick')||'';return /jogarTreino|jogarFutebol|pedeSair|telaCheia|abreRegras/.test(o)}
+function livre(el){var o=el.getAttribute('onclick')||'';return /jogarTreino|jogarFutebol|pedeSair|telaCheia|abreRegras|loja\(/.test(o)}
 function itens(){return menu.querySelectorAll('.topb .tb,.cards .card,.bot button')}
 function tranca(v){document.body.classList.toggle('convidado',v);itens().forEach(function(el){el.classList.toggle('trancado',v&&!livre(el))})}
 var _me=mostraEst;mostraEst=function(){
@@ -5147,6 +5164,31 @@ var _sc=sairConta;sairConta=function(){
  if(!document.body.classList.contains('convidado'))return _sc.apply(this,arguments);
  tranca(false);P=null;fechaPainel();ir('login');lgModo(null)};
 var _ps=pedeSair;pedeSair=function(){if(document.body.classList.contains('convidado'))return sairConta();return _ps.apply(this,arguments)};
+/* MEU INVENTÁRIO: usa os itens já salvos na conta (P.tem e P.taco) */
+(function(){
+var invM=0,base=loja,wrap=document.getElementById('lojaw'),caixaEl=document.getElementById('caixa');
+var bt=document.createElement('button');bt.id='invBt';caixaEl.appendChild(bt);
+bt.onclick=function(){invM=1-invM;loja()};
+new MutationObserver(function(){if(!wrap.classList.contains('on'))invM=0}).observe(wrap,{attributes:true,attributeFilter:['class']});
+function card(cls,nome,arte,estado,rotulo,acao){return'<div class="lc tc '+cls+'"><b>'+nome+'</b><div class="lv">'+arte+'</div><small>'+estado+'</small><button class="'+(cls==='sel'?'eq':'')+'" onclick="'+acao+'">'+rotulo+'</button></div>'}
+window.loja=function(){base();bt.textContent=invM?'🛒 Ir à loja':'🎒 Meu inventário';caixaEl.classList.toggle('inv',!!invM);if(!invM)return;
+var it=document.getElementById('itens'),h='',tit=caixaEl.querySelector('h3');
+tit.textContent='🎒 Meu inventário';
+if(ljA==='t'){var tem=function(t){return P.tem.indexOf(t.id)>=0};
+TACOS.slice().sort(function(a,b){return tem(b)-tem(a)}).forEach(function(t){var img='<img alt="" src="'+tacoImg(t)+'">',eq=P.taco===t.id;
+if(!tem(t))h+=card('blq',t.nome,img,'🔒 Bloqueado','Ver na loja','invLoja()');
+else if(eq)h+=card('sel',t.nome,img,'Equipado',t.id?'Desequipar':'✔ Em uso',t.id?'equipa(0)':'');
+else h+=card('',t.nome,img,'Comprado','Equipar','equipa('+t.id+')')});
+tit.textContent+=' ('+TACOS.filter(tem).length+' de '+TACOS.length+' tacos)'}
+else if(ljA==='m'){['Azul','Verde','Roxa','Vermelha'].forEach(function(n,k){var eq=CFG.p===k;h+=card(eq?'sel':'','Mesa '+n,'<span style="background:'+PANOS[k][1]+'"></span>',eq?'Equipada':'Liberada',eq?(k?'Desequipar':'✔ Em uso'):'Equipar',eq?(k?"setOpt('p',0);loja()":''):"setOpt('p',"+k+");loja()")})}
+else if(ljA==='v')return;
+else h='<p class="lbv">Você ainda não tem '+(ljA==='a'?'anéis':'sucos')+'. Eles chegam à loja em breve.</p>';
+it.innerHTML=h};
+window.invLoja=function(){invM=0;loja()};
+window.inventario=function(){invM=1;loja()};
+var s=document.createElement('style');s.textContent='#caixa #invBt{position:absolute;right:42px;top:6px;width:auto;margin:0;padding:6px 12px;border-radius:9px;border:1px solid #ffd45a;background:#17150f;color:#ffd45a;font:700 12px Georgia,serif}#lojaw .tc.blq{border-color:#444}#lojaw .tc.blq .lv{filter:grayscale(1) brightness(.5)}#lojaw .tc small{font-size:10px;color:#cbb}';document.head.appendChild(s);
+})();
+['compra','compraDmTaco','caixa','equipa'].forEach(function(n){var f=window[n];window[n]=function(){if(document.body.classList.contains('convidado'))return toast('Crie uma conta para comprar na loja');return f.apply(this,arguments)}});
 $('goConv').onclick=function(){
  P=Object.assign({nome:'Convidado',id:'',amigos:[],reg:0,nivel:1,xp:0,moedas:0,tem:[0],taco:0,foto:'',rec:'',rt:'',correio:[],pend:[],saida:[]},xt({}));P.tut=1;
  tranca(true);telaCheia(0);ir('menu');mostraEst()};
