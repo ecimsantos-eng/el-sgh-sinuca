@@ -443,7 +443,7 @@ var ljA='t';
 function lojaAba(a){ljA=a;loja()}
 function loja(){if(!P)carrega();var A=[['t','🥢','Tacos'],['a','💍','Anéis'],['s','🥤','Sucos'],['m','🎱','Mesas'],['v','👤','Avatares']],h='';
 var nav=A.map(a=>'<button class="'+(a[0]===ljA?'on':'')+'" onclick="lojaAba(\''+a[0]+'\')"><i>'+a[1]+'</i>'+a[2]+'</button>').join('');
-if(ljA==='t'){var br=function(n,v){var g='';for(var i=0;i<10;i++)g+='<i'+(i<v?' class="on"':'')+'></i>';return'<div class="bar"><span>'+n+'</span><p>'+g+'</p></div>'},nf=n=>n.toLocaleString('pt-BR');TACOS.slice().sort((a,b)=>(a.dm?1e6+a.dm:a.preco)-(b.dm?1e6+b.dm:b.preco)).forEach(t=>{var tem=P.tem.indexOf(t.id)>=0,eq=P.taco===t.id,v=Math.min(10,Math.round(t.mira/66));h+='<div class="lc tc'+(eq?' sel':'')+'"><b>'+t.nome+'</b><div class="lv"><img alt="" src="'+tacoImg(t)+'"></div>'+br('Precisão',v)+br('Força',Math.max(1,v-1))+'<button class="'+(eq?'eq':'')+'" onclick="'+(tem?'equipa':(t.dm?'compraDmTaco':'compra'))+'('+t.id+')">'+(eq?'✔ Equipado':tem?'Equipar':'Comprar<span>'+(t.dm?'💎 '+nf(t.dm):'🪙 '+nf(t.preco))+'</span>')+'</button></div>'});h+='<div class="lc tc"><b>Caixa surpresa</b><div class="lv lg_">🎁</div><small>Prêmio aleatório</small><button onclick="caixa()">Abrir<span>🪙 300</span></button></div>'}
+if(ljA==='t'){var br=function(n,v){var g='';for(var i=0;i<10;i++)g+='<i'+(i<v?' class="on"':'')+'></i>';return'<div class="tbar"><span>'+n+'</span><p>'+g+'</p></div>'},nf=n=>n.toLocaleString('pt-BR');TACOS.slice().sort((a,b)=>(a.dm?1e6+a.dm:a.preco)-(b.dm?1e6+b.dm:b.preco)).forEach(t=>{var tem=P.tem.indexOf(t.id)>=0,eq=P.taco===t.id,v=Math.min(10,Math.round(t.mira/66));h+='<div class="lc tc'+(eq?' sel':'')+'"><b>'+t.nome+'</b><div class="lv"><img alt="" src="'+tacoImg(t)+'"></div>'+br('Precisão',v)+br('Força',Math.max(1,v-1))+'<button class="'+(eq?'eq':'')+'" onclick="'+(tem?'equipa':(t.dm?'compraDmTaco':'compra'))+'('+t.id+')">'+(eq?'✔ Equipado':tem?'Equipar':'Comprar<span>'+(t.dm?'💎 '+nf(t.dm):'🪙 '+nf(t.preco))+'</span>')+'</button></div>'});h+='<div class="lc tc"><b>Caixa surpresa</b><div class="lv lg_">🎁</div><small>Prêmio aleatório</small><button onclick="caixa()">Abrir<span>🪙 300</span></button></div>'}
 else if(ljA==='m'){['Azul','Verde','Roxa','Vermelha'].forEach((n,k)=>{h+='<div class="lc"><b>Mesa '+n+'</b><div class="lv"><span style="background:'+PANOS[k][1]+'"></span></div><small>grátis</small><button class="'+(CFG.p===k?'eq':'')+'" onclick="setOpt(\'p\','+k+');loja()">'+(CFG.p===k?'✅ Equipada':'Equipar')+'</button></div>'})}
 else if(ljA==='v')h=skinHtml();
 else h='<p class="lbv">Em breve.</p>';
@@ -4930,8 +4930,8 @@ window.giraRoleta=function(){var antes=rolBusy;gira();if(antes||!rolBusy)return;
 #lojaw .tc.sel{border:2px solid #63e05a;box-shadow:inset 0 0 12px #3fbf3a66}
 #lojaw .tc>b{font:italic 700 12px Georgia,serif;color:#fff;min-height:28px;display:flex;align-items:center;justify-content:center}
 #lojaw .tc .lv img{width:105cqh;transform:translate(-50%,-50%) rotate(110deg);filter:drop-shadow(0 0 5px #000)}
-.bar{width:100%;text-align:left;font:700 9px system-ui;color:#eee}
-.bar p{display:flex;gap:1px;margin:1px 0 0}.bar i{flex:1;height:5px;border-radius:1px;background:#3a3730}.bar i.on{background:linear-gradient(#ffe58a,#d99a12)}
+.tbar{width:100%;text-align:left;font:700 9px system-ui;color:#eee}
+.tbar p{display:flex;gap:1px;margin:1px 0 0}.tbar i{flex:1;height:5px;border-radius:1px;background:#3a3730}.tbar i.on{background:linear-gradient(#ffe58a,#d99a12)}
 #lojaw .tc button{min-height:36px;font:italic 700 12px Georgia,serif;line-height:1.25;border:1px solid #ffe9a0}
 #lojaw .tc button span{display:block}
 #lojaw .tc button.eq{background:linear-gradient(#17631c,#082e0b);color:#fff;border-color:#63e05a}
