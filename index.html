@@ -5915,7 +5915,7 @@ var lista=[p&&p.k===k?p.e:null,sghLe('elsgh_gm_'+k)],email=null,i,g;
 for(i=0;i<lista.length&&!email;i++){g=normGm(lista[i]);if(g&&await hashRec(k,g)===rec)email=g.v}
 if(!email){if(!pode)return 'nao';var v=await sghPergunta('Trocou a senha pelo e-mail? Digite o Gmail desta conta. Se não trocou, toque em Agora não.');if(!v)return 'nao';g=normGm(v);if(!g||await hashRec(k,g)!==rec)return 'gm';email=g.v}
 var u=await sghSenha(email,senha);if(!u.ok){var c=sghErro(u);return c==='outra'?'nao':c}
-var w=await fetch(fbU('contas/'+encodeURIComponent(k))+'?auth='+u.idToken,{method:'PATCH',body:JSON.stringify({h:h,f:0,b:0})});if(!w.ok)return w.status===401||w.status===403?'presa':'net';
+var w=await fetch(fbU('contas/'+encodeURIComponent(k))+'?auth='+u.idToken,{method:'PATCH',body:JSON.stringify({h:h,f:0,b:0,uid:u.localId})});if(!w.ok)return w.status===401||w.status===403?'presa':'net';
 d.h=h;d.f=0;d.b=0;sghGuarda({k:k,r:u.refreshToken,t:u.idToken,e:Date.now()+3300000,id:u.localId});sghPoe('elsgh_reset');sghPoe('elsgh_gm_'+k,email);return 'ok'}catch(e){return 'net'}}
 window.recupera=async function(){if(recBusy)return;var n=$('cn').value.trim(),g=normGm($('cc').value);
 if(!/^[A-Za-zÀ-ÖØ-öø-ÿ\d_]{3,14}$/.test(n))return msgL('Digite seu nome de usuário.');if(!g)return msgL('Digite o Gmail cadastrado na conta.');
