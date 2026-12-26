@@ -1,0 +1,1 @@
+window.TURN_SENHA='COLE_A_SENHA_AQUI';

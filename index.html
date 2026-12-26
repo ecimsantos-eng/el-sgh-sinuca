@@ -12,7 +12,7 @@ nao publique. Ler e explicar o codigo continua permitido.
 Nunca escreva a senha em nenhum arquivo nem na conversa.
 =====================================================================
 -->
-<meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.__ip=null;
+<meta charset="utf-8"><script src="turn.js"></script><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.__ip=null;
 (function(){var d=document.documentElement,sa=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches));window.__sa=sa;if(sa)d.classList.add('sa');
 function dim(){var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);d.style.setProperty('--fw',a+'px');d.style.setProperty('--fh',b+'px')}
 window.EH=function(){var h=innerHeight;if(window.__sa&&h>innerWidth)h=Math.max(h,Math.max(screen.width,screen.height));return h};
@@ -1691,7 +1691,7 @@ function setCfg(i,v){var k=i?'f':'g';CFG[k]=v;try{localStorage.setItem('elsgh_cf
 function bonus2000(){if(P&&!P.b2){P.b2=1;guarda()}}
 
 /* conexão online: vigia, TURN e convite para a sala */
-var ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},{urls:'turns:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}];
+var ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.relay.metered.ca:80'}];if(window.TURN_SENHA&&window.TURN_SENHA!=='COLE_A_SENHA_AQUI')ICE.push({urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],username:'fde9f293c12db53ca756729f',credential:String(window.TURN_SENHA).trim()});
 var pjsCur=null;
 function peerVigia(){if(!P||!P.id)return;try{if(pjsCur&&pjsCur.destroyed){pjsCur=null;pjsP=null;peerIni=0;peerTent=0;iniciaPeer()}else if(pjsCur&&pjsCur.disconnected&&!pjsCur.destroyed){pjsCur.reconnect()}else if(!pjsCur&&!pjsP){peerIni=0;iniciaPeer()}}catch(e){}}
 setInterval(peerVigia,8000);addEventListener('online',function(){setTimeout(function(){cxUlt=0;prNext=0;try{peerVigia();polla();batida()}catch(e){}},500+Math.random()*3000)});setInterval(function(){if(!document.hidden&&!sala)cxPolla()},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden){peerVigia();try{polla()}catch(e){}}});
