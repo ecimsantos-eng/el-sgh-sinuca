@@ -5460,7 +5460,7 @@ var FUNDO=document.createElement('img'),grama=null;FUNDO.src='data:image/jpeg;ba
 var NOMES3=['Paredão','Beto','Jonas','Caio','Léo','Duda','Rafa','Tico','Dinho','Vitinho','Nando'];
 var G=null,pede3=0,falha3=0,fita=[],rep=null,anteF='';
 function carrega3(){if(window.THREE||pede3)return;pede3=1;var us=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','three.min.js'],k=0;
- (function tenta(){var s=document.createElement('script');s.src=us[k];s.onload=function(){if(R.style.display=='block'&&fase=='menu')desenha()};s.onerror=function(){s.remove();if(++k<us.length)tenta();else pede3=0};document.head.appendChild(s)})()}
+ (function tenta(){var s=document.createElement('script');s.src=us[k];s.onload=function(){if(R.style.display=='block'&&fase=='menu')desenha()};s.onerror=function(){s.remove();if(++k<us.length)tenta();else setTimeout(function(){pede3=0},8000)};document.head.appendChild(s)})()}
 
 function tela(w,h,f){var k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'),w,h);return k}
 
