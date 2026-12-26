@@ -1,1 +1,1 @@
-window.TURN_SENHA='COLE_A_SENHA_AQUI';
+window.TURN_SENHA='qB9hgwiNdctkMVGf';
