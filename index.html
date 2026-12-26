@@ -6066,4 +6066,13 @@ html.sa #sghGm{width:var(--fh);height:var(--fw);transform:translateX(var(--fw)) 
 #tecl button:active{background:#4a6ac8;transform:none}#tecl button.sp{flex:1.5;background:#1a2f66;font-size:14px}#tecl button.ok{flex:1.6;background:#1c9a3a;font-size:19px}#tecl button.on{background:#ffd45a;color:#222}#tecl button.esp{flex:4}
 html body.tclOn .panelbox{max-height:calc(100dvh - 226px)}}
 </style>
+<style id="sgh-fix-telas">
+@media (orientation:portrait){
+html body #menu#menu.tela{box-sizing:border-box!important;padding-left:max(10px,env(safe-area-inset-top,0px))!important;padding-right:max(10px,env(safe-area-inset-bottom,0px))!important}
+html::after,html.sgh-abre::after{right:auto!important;left:2px!important;bottom:max(6px,env(safe-area-inset-bottom,0px))!important;writing-mode:vertical-rl}
+}
+@media (orientation:landscape){
+html body #menu#menu.tela{box-sizing:border-box!important;padding-left:max(10px,env(safe-area-inset-left,0px))!important;padding-right:max(10px,env(safe-area-inset-right,0px))!important}
+}
+</style>
 </body></html>
