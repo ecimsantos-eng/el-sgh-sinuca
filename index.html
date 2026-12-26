@@ -4584,7 +4584,7 @@ html.ilha #menu{padding-left:48px}
 <script>
 (function(){
 var m=document.getElementById('menu');if(!m)return;
-var t=m.querySelectorAll('.topb .ic');['taco','estrela','loja','dima','moeda'].forEach(function(n,i){if(t[i])t[i].style.backgroundImage='var(--m-'+n+')'});
+var t=m.querySelectorAll('.topb .ic');['taco','estrela','loja','','dima','moeda'].forEach(function(n,i){if(!t[i])return;if(n)t[i].style.backgroundImage='var(--m-'+n+')';else t[i].style.fontSize='calc(var(--u)*6)'});
 [['abreAmigos','Amigos','amigos'],['abreRank','Ranking','ranking'],['abreRoleta','Roleta','roleta'],['abreCorreio','Mensagens','correio'],['abreEventos','Eventos','eventos'],['abreMissoes','Missões','missoes'],['abreRegras','Informações','info'],['abreSuporte','Suporte','','🤖'],['abreConfig','Configurações','','⚙️'],['pedeSair','Sair','sair'],['telaCheia','Tela cheia','','⛶']].forEach(function(d){
  var b=m.querySelector('.bot button[onclick^="'+d[0]+'"]');if(!b)return;var bd=b.querySelector('.bdg'),i=document.createElement('span');i.className='mi';
  if(d[2])i.style.backgroundImage='var(--m-'+d[2]+')';else i.textContent=d[3];
