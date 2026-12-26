@@ -5985,18 +5985,20 @@ function sghAviso(c){return({net:'Sem conexão com o servidor. Tente de novo (n�
 function sghErro(u){var m=u&&u.error&&u.error.message||'';return !m?'net':m.indexOf('TOO_MANY')>=0?'muitas':m.indexOf('EMAIL_EXISTS')>=0?'outra':'nao'}
 async function sghSenha(email,senha){var u=await sghEntra(email,senha);if(!u.ok&&sghErro(u)==='nao')u=await sghEntra(email,'sgh:'+senha);return u}
 async function sghCria(email,senha){var u=await sghSenha(email,senha);if(!u.ok){var c=sghErro(u);if(c!=='nao')return{ok:false,c:c};u=await sghApi('signUp',{email:email,password:senha.length>=6?senha:'sgh:'+senha,returnSecureToken:true});if(!u.ok){c=sghErro(u);return{ok:false,c:c==='nao'?'falha':c}}}return{ok:true,u:u}}
-async function sghLiga(email,senha,k){var u=await sghSenha(email,senha);if(!u.ok){var c=sghErro(u);if(c!=='nao')return c;
-u=await sghApi('signUp',{email:email,password:senha.length>=6?senha:'sgh:'+senha,returnSecureToken:true});if(!u.ok){c=sghErro(u);return c==='nao'?'falha':c}}
-var w=await fetch(fbU('contas/'+encodeURIComponent(k)+'/uid')+'?auth='+u.idToken,{method:'PUT',body:JSON.stringify(u.localId)});if(!w.ok)return w.status===401||w.status===403?'presa':'net';
+async function sghMigra(email,senha,k){var u=await sghSenha(email,senha),novo=false;if(!u.ok){var c=sghErro(u);if(c!=='nao')return c;u=await sghApi('signUp',{email:email,password:senha.length>=6?senha:'sgh:'+senha,returnSecureToken:true});if(!u.ok){c=sghErro(u);return c==='nao'?'falha':c}novo=true}
+var erro='';try{var w=await fetch(SRV+'migrar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+u.idToken},body:JSON.stringify({k:k,senha:senha})});if(!w.ok){var j=await w.json().catch(function(){return{}});erro=({gmail:'gm',presa:'presa',muitas:'muitas',senha:'senha'})[j.erro]||(w.status>=500?'net':'falha')}}catch(e){erro='net'}
+if(erro){if(novo&&erro!=='net')await sghApi('delete',{idToken:u.idToken});return erro}
 sghGuarda({k:k,r:u.refreshToken,t:u.idToken,e:Date.now()+3300000,id:u.localId});return true}
+async function sghLiga(email,senha,k){return sghMigra(email,senha,k)}
 function sghPergunta(titulo){return new Promise(function(fim){var c=document.createElement('div');c.id='sghGm';
 c.innerHTML='<div><p>'+(titulo||'Confirme o Gmail desta conta para poder recuperar a senha.')+'</p><input type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seu@gmail.com"><button type="button">Confirmar</button><button type="button">Agora não</button></div>';
 document.body.appendChild(c);var i=c.querySelector('input'),b=c.querySelectorAll('button');function sai(v){i.blur();c.remove();fim(v)}b[0].onclick=function(){sai(i.value.trim())};b[1].onclick=function(){sai('')};i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sai(i.value.trim())}})})}
 async function sghEntraConta(email,senha,k){var u=await sghSenha(email,senha);if(u.ok)sghGuarda({k:k,r:u.refreshToken,t:u.idToken,e:Date.now()+3300000,id:u.localId});return u.ok}
 async function sghLeConta(ref,k,senha,criar){var g=sghLe('elsgh_gm_'+k);if(!criar&&senha&&g)await sghEntraConta(g,senha,k);
 try{return await ref.get()}catch(e){if(!/db 40[13]/.test(e&&e.message))throw e;if(criar)return{exists:true};if(!senha)return null;
-var v=normGm(await sghPergunta('Digite o Gmail desta conta para entrar.'));if(!v||!(await sghEntraConta(v.v,senha,k)))return null;
-try{var sn=await ref.get();sghPoe('elsgh_gm_'+k,v.v);return sn}catch(e2){return null}}}
+var v=normGm(await sghPergunta('Digite o Gmail desta conta para entrar.'));if(!v)return null;
+if(await sghEntraConta(v.v,senha,k)){try{var sn=await ref.get();sghPoe('elsgh_gm_'+k,v.v);return sn}catch(e2){}}
+if(await sghMigra(v.v,senha,k)!==true)return null;try{var sn2=await ref.get();sghPoe('elsgh_gm_'+k,v.v);return sn2}catch(e3){return null}}}
 async function sghAuth(id,senha,k){try{var rec=P&&P.rec;if(!senha||!k||!rec)return 'falha';var email=sghLe('elsgh_gm_'+k);
 if(email&&await hashRec(k,normGm(email))!==rec){sghPoe('elsgh_gm_'+k);email=null}
 if(!email){var v=await sghPergunta();if(!v)return 'cancel';var g=normGm(v);if(!g||await hashRec(k,g)!==rec)return 'gm';email=g.v}
@@ -6007,11 +6009,14 @@ var lista=[p&&p.k===k?p.e:null,sghLe('elsgh_gm_'+k)],email=null,i,g;
 for(i=0;i<lista.length&&!email;i++){g=normGm(lista[i]);if(g&&await hashRec(k,g)===rec)email=g.v}
 if(!email){if(!pode)return 'nao';var v=await sghPergunta('Trocou a senha pelo e-mail? Digite o Gmail desta conta. Se não trocou, toque em Agora não.');if(!v)return 'nao';g=normGm(v);if(!g||await hashRec(k,g)!==rec)return 'gm';email=g.v}
 var u=await sghSenha(email,senha);if(!u.ok){var c=sghErro(u);return c==='outra'?'nao':c}
-var w=await fetch(fbU('contas/'+encodeURIComponent(k))+'?auth='+u.idToken,{method:'PATCH',body:JSON.stringify({h:h,f:0,b:0,uid:u.localId})});if(!w.ok)return w.status===401||w.status===403?'presa':'net';
+if(!d.uid){var m=await sghMigra(email,senha,k);if(m!==true)return m}else{var w=await fetch(fbU('contas/'+encodeURIComponent(k))+'?auth='+u.idToken,{method:'PATCH',body:JSON.stringify({h:h,f:0,b:0,uid:u.localId})});if(!w.ok)return w.status===401||w.status===403?'presa':'net'}
 d.h=h;d.f=0;d.b=0;sghGuarda({k:k,r:u.refreshToken,t:u.idToken,e:Date.now()+3300000,id:u.localId});sghPoe('elsgh_reset');sghPoe('elsgh_gm_'+k,email);return 'ok'}catch(e){return 'net'}}
 window.recupera=async function(){if(recBusy)return;var n=$('cn').value.trim(),g=normGm($('cc').value);
 if(!/^[A-Za-zÀ-ÖØ-öø-ÿ\d_]{3,14}$/.test(n))return msgL('Digite seu nome de usuário.');if(!g)return msgL('Digite o Gmail cadastrado na conta.');
-var k=n.toLowerCase();recBusy=1;try{msgL('Verificando…');var r=await recRef(k);if(!r.sn.exists)return msgL('Dados não conferem.');
+var k=n.toLowerCase();recBusy=1;try{msgL('Verificando…');var r;try{r=await recRef(k)}catch(e){if(!/db 40[13]/.test(e&&e.message))throw e;
+var ac=new Uint32Array(4);crypto.getRandomValues(ac);await sghApi('signUp',{email:g.v,password:'x'+Array.from(ac).join('-')});var ev=await sghApi('sendOobCode',{requestType:'PASSWORD_RESET',email:g.v});if(!ev.ok)return msgL('Não consegui enviar o e-mail. Tente de novo mais tarde.');
+sghPoe('elsgh_reset',JSON.stringify({k:k,e:g.v}));lgModo('e');$('cn').value=n;return msgL('Enviamos um link para o Gmail informado (veja o spam). Crie a nova senha e entre aqui.')}
+if(!r.sn.exists)return msgL('Dados não conferem.');
 var d=r.sn.data()||{},ag=Date.now();if(d.rb&&d.rb>ag)return msgL('Muitas tentativas. Tente mais tarde.');
 if(!d.p||!d.p.rec)return msgL('Essa conta não tem Gmail cadastrado. Fale com o dono do jogo.');
 if(await hashRec(k,g)!==d.p.rec){var q=(d.rf||0)+1,up={rf:q};if(q>=4)up.rb=ag+(q-3)*600000;try{await r.ref.update(up)}catch(e){}return msgL('Dados não conferem.')}
