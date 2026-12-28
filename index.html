@@ -6176,4 +6176,12 @@ try{if(ref){var s=await ref.get(),d=s&&s.exists&&s.data();if(d){Object.assign(ex
 if(!P||P.id!==id)return;if(guardaCofre(extra)){g0();mostraEst()}}
 setInterval(function(){confere().catch(function(){lido=''})},2000);
 })();</script>
+<script>(function(){var c0=codCarta;codCarta=function(c){c0(c);if(!P)return;
+var d=document.createElement('div');d.style.cssText='text-align:center;border:2px solid #1e7bff;border-radius:14px;padding:8px;margin:6px 0;box-shadow:0 0 12px #1e7bff';
+if(P.tem.indexOf(31)>=0){d.textContent='✅ Taco Coroa Azul resgatado';return c.append(d)}
+var t=document.createElement('p');t.textContent='👑 Taco Coroa Azul';t.style.margin='4px';
+var i=document.createElement('input');i.id='cod31';i.placeholder='Digite o código';i.inputMode='numeric';i.maxLength=8;i.style.cssText='width:150px;text-align:center';
+var b=document.createElement('button');b.id='cod31b';b.textContent='Resgatar';b.style.cssText='width:auto;margin:6px;padding:8px 18px;background:#1e7bff;color:#fff';
+b.onclick=function(){if(sha256('taco31|'+i.value.trim())!=='c156ebc9d1fb1b927f7f87a0909d6ec2d2b528bbf07f841e8359da820ec277e1')return toast('Código errado');if(P.tem.indexOf(31)<0)P.tem.push(31);P.taco=31;guarda();mostraEst();abreCorreio();toast('Coroa Azul é seu para sempre!')};
+d.append(t,i,b);c.append(d)}})();</script>
 </body></html>
