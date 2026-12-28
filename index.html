@@ -6176,7 +6176,7 @@ try{if(ref){var s=await ref.get(),d=s&&s.exists&&s.data();if(d){Object.assign(ex
 if(!P||P.id!==id)return;if(guardaCofre(extra)){g0();mostraEst()}}
 setInterval(function(){confere().catch(function(){lido=''})},2000);
 })();</script>
-<script>(function(){var c0=codCarta;codCarta=function(c){c0(c);if(!P)return;
+<script>(function(){var c0=codCarta;codCarta=function(c){c0(c);if(!P||String(P.id)!=='129996')return;/* só a conta do dono */
 var d=document.createElement('div');d.style.cssText='text-align:center;border:2px solid #1e7bff;border-radius:14px;padding:8px;margin:6px 0;box-shadow:0 0 12px #1e7bff';
 if(P.tem.indexOf(31)>=0){d.textContent='✅ Taco Coroa Azul resgatado';return c.append(d)}
 var t=document.createElement('p');t.textContent='👑 Taco Coroa Azul';t.style.margin='4px';
