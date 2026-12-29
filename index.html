@@ -415,7 +415,7 @@ function skinCol(s,t){var u=Math.max(0,Math.min(1,(t-.566)/.4)),c=s.c,n=c.length
 function skinCss(s){return s.p==='b'||s.p==='x'||s.p==='s'?'repeating-linear-gradient(90deg,'+s.c[0]+' 0 7px,'+s.c[1]+' 7px 14px)':'linear-gradient(90deg,'+s.c.join(',')+')'}
 var PANOS=[['#2f8cf0','#0c4aa6','#0a3270'],['#1f9355','#0a5a31','#063d21'],['#a064ea','#4d219c','#2f1366'],['#e5595f','#932029','#5c0c13']];
 var bolas=[],vez=1,grupos={1:null,2:null},movendo=false,fim=false,mao=false,prim=null,pk=[],jog=0,aplic=-1,gan=0,ang=0,pot=0,lunge=0,lungeP=0,spin={x:0,y:0},ia=false,iaT=0,on=false,meu=0,esp=false,sala=null,opp=null,jogoOn=false,tmov=0,chave='',prazo=0,mudo=false,rot=false,cw=1,cox=0,coy=0,dpr=1,cv,cx,tbl,shade,P=null,rodando=false,dn=0,la=0,ult=0,acc=0,AC=null,trs=['',''];
-var CFG=(function(){var d={};try{d=JSON.parse(localStorage.getItem('elsgh_cfg')||'{}')||{}}catch(e){}var g=d.g==null?-1:Number(d.g);if(!(g>=0&&g<=2))g=2;var pn=Number(d.p);return{g:g,f:Number(d.f)===30?30:60,mu:d.mu===0?0:1,mv:(d.mv===.25||d.mv===.85)?d.mv:.5,p:(pn>=0&&pn<=3)?pn:0,vb:d.vb===0?0:1,vi:d.vi===1?1:0}})();try{if(!localStorage.getItem('elsgh_verde')){CFG.p=1;localStorage.setItem('elsgh_cfg',JSON.stringify(CFG));localStorage.setItem('elsgh_verde','1')}}catch(e){}var sombra=null;
+var CFG=(function(){var d={};try{d=JSON.parse(localStorage.getItem('elsgh_cfg')||'{}')||{}}catch(e){}var g=d.g==null?-1:Number(d.g);if(!(g>=0&&g<=2))g=2;var pn=Number(d.p);return{g:g,f:Number(d.f)===30?30:60,mu:d.mu===0?0:1,mv:(d.mv===.25||d.mv===.85)?d.mv:.5,p:(pn>=0&&pn<=3)?pn:0,vb:d.vb===0?0:1,vi:0}})();try{if(!localStorage.getItem('elsgh_verde')){CFG.p=1;localStorage.setItem('elsgh_cfg',JSON.stringify(CFG));localStorage.setItem('elsgh_verde','1')}}catch(e){}var sombra=null;
 var gr=n=>n>=1&&n<=7?'lisas':n>=9?'listradas':null;
 var rest=g=>bolas.filter(q=>!q.dentro&&q.n>0&&q.n!==8&&gr(q.n)===g).length;
 function fotoOk(f){return typeof f==='string'&&f.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:''}
@@ -1884,7 +1884,7 @@ function somFundo(oculto){try{if(MU.fa&&oculto)MU.fa.pause();if(destrava.a){if(o
 document.addEventListener('visibilitychange',function(){somFundo(document.hidden)});addEventListener('pagehide',function(){somFundo(true)});addEventListener('pageshow',function(){if(!document.hidden)somFundo(false)});
 function vib(ms){if(CFG.vb&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 function setOpt(k,v){CFG[k]=v;try{localStorage.setItem('elsgh_cfg',JSON.stringify(CFG))}catch(e){}if(k==='p'||k==='vi'){ajK='';if(cv&&cx)ajusta()}if(k==='mu'||k==='mv')muAplica();if(k==='vb'&&v)vib(60);abreConfig()}
-function trocaVisao(){CFG.vi=CFG.vi?0:1;try{localStorage.setItem('elsgh_cfg',JSON.stringify(CFG))}catch(e){}ajK='';if(cv&&cx)ajusta();toast(CFG.vi?'Visão de cima':'Visão normal')}
+function trocaVisao(){return toast('O jogo tem uma mesa só');CFG.vi=CFG.vi?0:1;try{localStorage.setItem('elsgh_cfg',JSON.stringify(CFG))}catch(e){}ajK='';if(cv&&cx)ajusta();toast(CFG.vi?'Visão de cima':'Visão normal')}
 function setCfg(i,v){var k=i?'f':'g';CFG[k]=v;try{localStorage.setItem('elsgh_cfg',JSON.stringify(CFG))}catch(e){}if(shade)mkShade();if(cv&&cx)ajusta();abreConfig()}
 function bonus2000(){if(P&&!P.b2){P.b2=1;guarda()}}
 
@@ -4828,7 +4828,7 @@ function alinha(){var j=$('jogo'),SW=parseFloat(j.style.width),SH=parseFloat(j.s
  if(CFG.vi){if(CFG.g){dpr=Math.min(3,window.devicePixelRatio||1);CW=Math.round(SW*dpr);CH=Math.round(SH*dpr);if(cv.width!==CW||cv.height!==CH){cv.width=CW;cv.height=CH;tbl=mkTbl();cx.imageSmoothingQuality='high'}}return deCima(j,SW,SH)}
  if(tbl&&img.complete&&img.width&&(tbl!==feita||ajK!==ch)){feita=tbl;ch=ajK;var q=tbl.getContext('2d');q.save();q.imageSmoothingQuality='high';q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,tbl.width,tbl.height);
   q.drawImage(img,-ox,-oy,SW*dpr,SH*dpr);
-  if(CFG.p!==1){var P_=[pj(M,M,0),pj(W-M,M,0),pj(W-M,H-M,0),pj(M,H-M,0)];q.beginPath();P_.forEach(function(p,i){i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1])});q.clip();q.globalCompositeOperation='color';q.fillStyle=(PANOS[CFG.p]||PANOS[0])[1];q.fillRect(0,0,tbl.width,tbl.height)}
+  if(false){var P_=[pj(M,M,0),pj(W-M,M,0),pj(W-M,H-M,0),pj(M,H-M,0)];q.beginPath();P_.forEach(function(p,i){i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1])});q.clip();q.globalCompositeOperation='color';q.fillStyle=(PANOS[CFG.p]||PANOS[0])[1];q.fillRect(0,0,tbl.width,tbl.height)}
   q.restore()}
  j.style.setProperty('background','url('+URL_+') 0 0/100% 100% no-repeat','important');return true}
 /* visão de cima: a mesa dourada da imagem do dono, sem bolas nem taco */
@@ -4846,7 +4846,7 @@ function deCima(j,SW,SH){
   g.drawImage(topo,0,0,673*ke,topo.height,a[0],a[1],m[0]-a[0]+.6,b[1]-a[1]);
   g.drawImage(topo,673*ke,0,753*ke,topo.height,m[0],a[1],b[0]-m[0],b[1]-a[1]);
   q.shadowColor='rgba(255,170,30,.55)';q.shadowBlur=14*dpr;q.drawImage(o,0,0);q.shadowColor='transparent';
-  if(CFG.p!==1){var c=pj(M,M,0),e=pj(W-M,H-M,0);q.beginPath();q.rect(c[0],c[1],e[0]-c[0],e[1]-c[1]);q.clip();q.globalCompositeOperation='screen';q.globalAlpha=.55;q.fillStyle=(PANOS[CFG.p]||PANOS[0])[1];q.fill()}
+  if(false){var c=pj(M,M,0),e=pj(W-M,H-M,0);q.beginPath();q.rect(c[0],c[1],e[0]-c[0],e[1]-c[1]);q.clip();q.globalCompositeOperation='screen';q.globalAlpha=.55;q.fillStyle=(PANOS[CFG.p]||PANOS[0])[1];q.fill()}
   q.restore()}
  j.style.removeProperty('background');return true}
 ajusta=function(){document.body.classList.toggle('vtop',!!CFG.vi&&!!img.width);aj0();if(cv&&img.width)try{alinha()}catch(e){}};
@@ -5864,7 +5864,7 @@ var T=g.getUniformLocation(pr,'t'),ult=0;MAR=c;
 (function quadro(n){requestAnimationFrame(quadro);if(!ativa||document.hidden||n-ult<33)return;ult=n;g.viewport(0,0,c.width,c.height);g.uniform1f(T,(n/1000)%600);g.drawArrays(g.TRIANGLE_STRIP,0,4)})(0);
 return true}
 function marLiga(j,w,h){try{if(MAR===null&&!marCria())MAR=false}catch(e){MAR=false}if(!MAR)return false;if(MAR.parentNode!==j)j.insertBefore(MAR,j.firstChild);if(MAR.width!==w||MAR.height!==h){MAR.width=w;MAR.height=h}return true}
-function quer(){return !!(on||VER)&&!treino}
+function quer(){return false} /* cenario da praia (mesa verde) desligado a pedido do dono */
 function resolve(a,b){var n=8,i,j,k;for(i=0;i<n;i++)a[i].push(b[i]);for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(a[j][i])>Math.abs(a[p][i]))p=j;var t=a[i];a[i]=a[p];a[p]=t;for(j=0;j<n;j++)if(j!==i){var f=a[j][i]/a[i][i];for(k=i;k<=n;k++)a[j][k]-=f*a[i][k]}}return a.map(function(r,i){return r[n]/r[i]}).concat(1)}
 function homo(de,para){var A=[],B=[];de.forEach(function(d,i){var x=d[0],y=d[1],X=para[i][0],Y=para[i][1];A.push([x,y,1,0,0,0,-x*X,-y*X]);B.push(X);A.push([0,0,0,x,y,1,-x*Y,-y*Y]);B.push(Y)});return resolve(A,B)}
 function ap(h,x,y){var w=h[6]*x+h[7]*y+h[8];return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]}
