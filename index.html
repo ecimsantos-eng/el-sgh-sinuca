@@ -828,7 +828,7 @@ function telaBusca(){if($('busca'))return;var e=document.createElement('div');e.
 function msgBusca(t){var e=$('bmsg');if(e)e.textContent=t}
 async function partidaRapida(daMesa){if(daMesa!==true)MESA_BUSCA=null;if(prOn)return;if(!FB_URL)return toast('Partida rápida indisponível: servidor não configurado');if(sala||!P||!P.id)return;if(!P.tut)return tutorial(partidaRapida);
 prOn=1;prNext=0;prErr=0;var n=++prN;prAt=Date.now();telaBusca();msgBusca('Conectando…');clearInterval(prRel);prRel=setInterval(function(){var t=Math.floor((Date.now()-prAt)/1000),e=$('btmp');if(t>=30&&prT)return roboEntra();if(e)e.textContent=Math.floor(t/60)+':'+('0'+t%60).slice(-2)},500);
-var p=await pjsPeer();if(n!==prN||!prOn)return;if(!p){pararFila();return toast('Online indisponível. Confira a internet e tente de novo.')}
+var p=await pjsPeer();if(!p&&n===prN&&prOn){await new Promise(function(r){setTimeout(r,4000)});if(n===prN&&prOn)p=await pjsPeer()}if(n!==prN||!prOn)return;if(!p){pararFila();return toast('Online indisponível. '+(pjsInfo||'Tente de novo.'),9000)}
 prT=setInterval(filaTick,2500);msgBusca('Procurando outros jogadores…');filaTick()}
 function pararFila(){var estava=prOn;prOn=0;clearInterval(prT);prT=0;clearInterval(prRel);var e=$('busca');if(e)e.remove();if(!estava)return;try{if(FB_URL&&P&&P.id)fetch(fbU('fila/'+P.id),{method:'DELETE'}).catch(function(){})}catch(x){}}
 var prNext=0,prErr=0,semIdx=0,cxUlt=0,jogC=null,jogT=0;
@@ -1107,8 +1107,8 @@ function pjsAdapter(c){var ad={conn:null,H:{},PH:[],mine:{},theirs:null,dead:0,o
  if(c)ad.attach(c);return ad}
 function iniciaPeer(){if(peerIni||!P||!P.id)return;peerIni=1;var go=function(){pjsPeer().then(function(p){if(p){entrega();if(!entT)entT=setInterval(entrega,10000)}else if(peerTent++<30){peerIni=0;setTimeout(iniciaPeer,10000)}})};go()}
 async function entrarOnline(a){toast('Conectando…');var r=null;try{r=window.claude&&await claude.use('room');if(r&&a){var x=[P.id,a.id].sort();r=await r.join('m-'+x[0]+'-'+x[1])}}catch(e){r=null}
-if(!r&&a){var p=await pjsPeer();if(p){r=pjsAdapter(null);r.out=a.id;pjsAd=r;var mt=window.salaConviteMeta&&salaConviteMeta(a.id);if(mt)r.meta=mt;r.attach(p.connect('elsgh-'+a.id,mt?{reliable:true,metadata:mt}:{reliable:true}))}}
-if(!r)return toast('Online indisponível. Confira a internet e tente de novo.');
+if(!r&&a){var p=await pjsPeer();if(!p){await new Promise(function(r){setTimeout(r,4000)});p=await pjsPeer()}if(p){r=pjsAdapter(null);r.out=a.id;pjsAd=r;var mt=window.salaConviteMeta&&salaConviteMeta(a.id);if(mt)r.meta=mt;r.attach(p.connect('elsgh-'+a.id,mt?{reliable:true,metadata:mt}:{reliable:true}))}}
+if(!r)return toast('Online indisponível. '+(pjsInfo||'Tente de novo.'),9000);
 abreSala(r);if(r.out){aviso('Aguardando seu amigo abrir o jogo…',6000);var r_=r;setTimeout(function(){if(sala===r_&&!r_.theirs)aviso('Ainda sem conexão com seu amigo. '+pjsInfo+' Peça para ele abrir o jogo e entrar na conta.',9000)},25000)}}
 /* vídeo do convite (1 contra 1) */
 var vidAte=0;
