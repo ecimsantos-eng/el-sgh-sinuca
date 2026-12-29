@@ -6192,4 +6192,10 @@ var i=document.createElement('input');i.id='cod31';i.placeholder='Digite o códi
 var b=document.createElement('button');b.id='cod31b';b.textContent='Resgatar';b.style.cssText='width:auto;margin:6px;padding:8px 18px;background:#1e7bff;color:#fff';
 b.onclick=function(){if(sha256('taco31|'+i.value.trim())!=='c156ebc9d1fb1b927f7f87a0909d6ec2d2b528bbf07f841e8359da820ec277e1')return toast('Código errado');if(P.tem.indexOf(31)<0)P.tem.push(31);P.taco=31;guarda();mostraEst();abreCorreio();toast('Coroa Azul é seu para sempre!')};
 d.append(t,i,b);c.append(d)}})();</script>
-<style>#lojaw #itens.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));grid-auto-rows:200px;align-content:start;overflow-x:hidden;overflow-y:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;height:calc(88vh - 110px);height:calc(88dvh - 110px)}@media (orientation:portrait){#lojaw #itens.grade{height:calc(88vw - 110px);height:calc(88dvw - 110px)}}</style></body></html>
+<style>#lojaw #itens.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));grid-auto-rows:200px;align-content:start;overflow-x:hidden;overflow-y:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;height:calc(88vh - 110px);height:calc(88dvh - 110px)}@media (orientation:portrait){#lojaw #itens.grade{height:calc(88vw - 110px);height:calc(88dvw - 110px)}}</style><style id="fix-rolagem">#lojaw #itens.grade,#lojaw #itens.grade *{touch-action:none!important}</style><script>/* rola a loja com o dedo, mesmo com a tela girada */
+(function(){var el=document.getElementById('itens'),x=0,y=0,anda=0,ok=0;if(!el)return;
+el.addEventListener('touchstart',function(e){var t=e.touches[0];x=t.clientX;y=t.clientY;anda=0;ok=el.classList.contains('grade')&&e.touches.length===1},{passive:true});
+el.addEventListener('touchmove',function(e){if(!ok)return;var t=e.touches[0],dx=t.clientX-x,dy=t.clientY-y;if(!anda&&Math.abs(dx)+Math.abs(dy)<8)return;anda=1;x=t.clientX;y=t.clientY;
+var m=getComputedStyle(document.getElementById('lojaw')).transform,girada=0;if(m&&m!=='none'){var v=m.split('(')[1].split(',');girada=Math.abs(parseFloat(v[1]))>.5}
+el.scrollTop+=girada?dx:-dy;if(e.cancelable)e.preventDefault();e.stopPropagation()},{passive:false})})();
+</script></body></html>
