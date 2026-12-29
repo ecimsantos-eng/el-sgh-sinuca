@@ -1,0 +1,31 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Painel EL SGH</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com;img-src 'self'">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0;background:#070d1f;color:#fff;font:16px system-ui;padding:16px}main{max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}h1{color:#ffd45a;margin:4px 0;font-size:22px}input,textarea,button{font:inherit;box-sizing:border-box;width:100%;border-radius:12px;padding:12px;border:1px solid #d6a82a;background:#0e1a3c;color:#fff}button{font-weight:700}#liga{font-size:19px;padding:18px}#st{text-align:center;font-weight:700}label{font-size:13px;color:#cbd}</style></head>
+<body><main><h1>👑 Painel do dono</h1>
+<div id="entrada"><label>Chave do GitHub (fica guardada só neste aparelho)</label><input id="tk" type="password" autocomplete="off"><button id="entra">Entrar</button></div>
+<div id="painel" hidden style="display:flex;flex-direction:column;gap:12px">
+<div id="st"></div><button id="liga"></button>
+<label>Mensagem da tela de manutenção</label><textarea id="msg" rows="2" maxlength="200"></textarea>
+<label>Aviso para todos os jogadores (vazio = sem aviso)</label><textarea id="av" rows="2" maxlength="200"></textarea>
+<button id="salva">Salvar textos</button>
+<button id="sai">Sair e apagar a chave deste aparelho</button></div>
+<div id="info" role="status"></div></main>
+<script>
+var API='https://api.github.com/repos/ecimsantos-eng/el-sgh-sinuca/contents/manutencao.json',$=function(i){return document.getElementById(i)},tk='',cfg,sha;
+try{tk=localStorage.getItem('elsgh_gh')||''}catch(e){}
+function info(t){$('info').textContent=t}
+function api(o){o=o||{};o.cache='no-store';o.headers={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};return fetch(API,o).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function erro(s){info(s===401?'Chave errada ou vencida.':s===403?'A chave não tem permissão de escrever neste repositório.':s===404?'Não achei o manutencao.json. Envie o arquivo ao GitHub e confira a chave.':s===409?'Mudou em outro lugar. Tente de novo.':'Sem conexão ou erro '+s+'.')}
+function mostra(){$('entrada').hidden=true;$('painel').hidden=false;$('painel').style.display='flex';$('st').textContent=cfg.manutencao?'🔴 Jogo EM MANUTENÇÃO':'🟢 Jogo no ar';$('liga').textContent=cfg.manutencao?'Desligar manutenção':'Ligar manutenção';$('msg').value=cfg.mensagem||'';$('av').value=cfg.aviso||''}
+function le(){info('Carregando…');return api().then(function(j){sha=j.sha;cfg=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));try{localStorage.setItem('elsgh_gh',tk)}catch(e){}mostra();info('')}).catch(erro)}
+function grava(m){var n={manutencao:m,mensagem:$('msg').value.trim(),aviso:$('av').value.trim()};info('Salvando…');$('liga').disabled=$('salva').disabled=true;
+api({method:'PUT',body:JSON.stringify({message:'Painel: manutenção '+(m?'ligada':'desligada'),sha:sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(n))))})}).then(function(j){sha=j.content.sha;cfg=n;mostra();info('Salvo. O jogo muda em 1 a 3 minutos.')}).catch(function(s){erro(s);if(s===409)le()}).then(function(){$('liga').disabled=$('salva').disabled=false})}
+$('entra').onclick=function(){tk=$('tk').value.trim();if(tk)le()};
+$('liga').onclick=function(){if(confirm(cfg.manutencao?'Liberar o jogo para todos?':'Colocar o jogo em manutenção para todos?'))grava(!cfg.manutencao)};
+$('salva').onclick=function(){grava(cfg.manutencao)};
+$('sai').onclick=function(){try{localStorage.removeItem('elsgh_gh')}catch(e){}location.reload()};
+if(tk)le();
+</script></body></html>
