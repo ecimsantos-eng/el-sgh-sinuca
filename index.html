@@ -6306,4 +6306,14 @@ function pinta(a){if(!a){if(tela){tela.remove();tela=null}return}if(!tela)monta(
 addEventListener('resize',ajusta);
 setInterval(ve,30000);setInterval(function(){if(contaKey!==ult)ve()},2000)})();
 </script>
+<script>/* replay da ultima partida */
+(function(){var g=null,ant='',envia_=0;
+function salva(x){if(!x||x.f.length<10||!SGH_S||SGH_S.k!==x.k)return;fetch(SRV+'replay',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+SGH_S.t},body:JSON.stringify({k:x.k,ini:x.ini,s:JSON.stringify(x.f)})}).catch(function(){})}
+setInterval(function(){var on=!!(sala&&jogoOn&&!fim&&contaKey&&bolas.length);
+if(!on){if(g){var x=g;g=null;setTimeout(function(){salva(x)},300)}return}
+if(!g||g.k!==contaKey){g={k:contaKey,ini:Date.now(),f:[]};envia_=Date.now();ant='';toast('Partida gravada para combater trapaça',4000)}
+var q=[vez===meu?1:0,movendo?0:Math.round((ang||0)*100),movendo?0:Math.round(pot||0)];bolas.forEach(function(b){q.push(b.n,b.dentro?0:Math.round(b.x),b.dentro?0:Math.round(b.y))});
+var j=q.join();if(j!==ant&&g.f.length<5500){ant=j;q.unshift(Math.round((Date.now()-g.ini)/100));g.f.push(q)}
+if(Date.now()-envia_>30000){envia_=Date.now();salva(g)}},100)})();
+</script>
 </body></html>

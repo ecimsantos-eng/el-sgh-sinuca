@@ -26,6 +26,27 @@
 <select id="bu"><option value="1">horas</option><option value="24" selected>dias</option><option value="876000">para sempre</option></select>
 <button id="bb">Banir</button><button id="bd">Desbanir</button><button id="bl">Ver banidos</button>
 <div id="br" role="status" style="white-space:pre-line"></div>
+<h1>🎬 Última partida</h1><p>Usa a senha de dono e o nome escritos acima.</p>
+<button id="rv">▶ Ver última partida</button><div id="rm" role="status"></div>
+<canvas id="rc" width="960" height="520" style="width:100%;display:none;border-radius:8px"></canvas>
+<input id="rs" type="range" min="0" value="0" style="width:100%;display:none"><button id="rp" style="display:none">⏸ Pausar</button>
+<script>
+(function(){function $(i){return document.getElementById(i)}
+var f=[],T=0,i=0,toca=false,antes=0,cores=['#fff','#f7c600','#1550c8','#d61f1f','#5a2a82','#f07000','#0a7a3c','#7a1420','#111'];
+function des(){var q=f[i];if(!q)return;var g=$('rc').getContext('2d');g.fillStyle='#4a2a10';g.fillRect(0,0,960,520);g.fillStyle='#12713a';g.fillRect(46,46,868,428);
+g.fillStyle='#000';[46,480,914].forEach(function(x){[46,474].forEach(function(y){g.beginPath();g.arc(x,y,22,0,7);g.fill()})});
+var b=null;for(var j=4;j<q.length;j+=3){var n=q[j],x=q[j+1],y=q[j+2];if(!x&&!y)continue;if(n===0)b=[x,y];g.beginPath();g.arc(x,y,13,0,7);g.fillStyle=n>8?'#fff':cores[n];g.fill();if(n>8){g.fillStyle=cores[n-8];g.fillRect(x-12,y-6,24,12)}if(n){g.fillStyle='#fff';g.beginPath();g.arc(x,y,6,0,7);g.fill();g.fillStyle='#000';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText(n,x,y+3)}}
+if(b&&(q[2]||q[3])){var a=q[2]/100;g.strokeStyle='#fff';g.setLineDash([6,6]);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]+Math.cos(a)*140,b[1]+Math.sin(a)*140);g.stroke();g.setLineDash([])}
+var s=Math.floor(q[0]/10);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText((q[1]?'Vez dele':'Vez do adversário')+'  •  força '+q[3]+'  •  '+Math.floor(s/60)+':'+('0'+s%60).slice(-2),60,30);$('rs').value=i}
+function passo(ag){requestAnimationFrame(passo);if(!toca||!f.length){antes=ag;return}T+=(ag-antes)/100;antes=ag;while(i<f.length-1&&f[i+1][0]<=T)i++;des();if(i>=f.length-1)para(false)}
+function para(v){toca=v;$('rp').textContent=v?'⏸ Pausar':'▶ Tocar'}
+$('rp').onclick=function(){if(!toca&&i>=f.length-1){i=0;T=0}para(!toca)};
+$('rs').oninput=function(){i=Number(this.value);T=f[i][0];des()};
+$('rv').onclick=function(){var n=$('bn').value.trim();if(!n){$('rm').textContent='Escreva o nome do jogador.';return}$('rm').textContent='Aguarde…';
+fetch('https://elsgh-lake.elissonlagoadojiral.workers.dev/dono',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('bs').value,acao:'replay',nome:n})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j.erro;
+if(!j.r){$('rm').textContent='Ainda não há partida gravada desse jogador.';return}f=JSON.parse(j.r.s);i=0;T=f[0][0];$('rm').textContent='Partida de '+new Date(j.r.ini).toLocaleString('pt-BR');['rc','rs','rp'].forEach(function(x){$(x).style.display='block'});$('rs').max=f.length-1;para(true);des()})}).catch(function(e){$('rm').textContent=e==='senha'?'Senha errada.':'Não consegui. Motivo: '+((e&&e.message)||e)})};
+requestAnimationFrame(passo)})();
+</script>
 <div id="info" role="status"></div></main>
 <script>
 (function(){function $(i){return document.getElementById(i)}
