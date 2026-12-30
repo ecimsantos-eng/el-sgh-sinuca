@@ -1,9 +1,9 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Painel EL SGH</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com;img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com;img-src 'self' blob:">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>body{margin:0;background:#070d1f;color:#fff;font:16px system-ui;padding:16px}main{max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}h1{color:#ffd45a;margin:4px 0;font-size:22px}input,textarea,button{font:inherit;box-sizing:border-box;width:100%;border-radius:12px;padding:12px;border:1px solid #d6a82a;background:#0e1a3c;color:#fff}button{font-weight:700}#liga{font-size:19px;padding:18px}#st{text-align:center;font-weight:700}label{font-size:13px;color:#cbd}</style></head>
+<style>body{margin:0;background:#070d1f;color:#fff;font:16px system-ui;padding:16px}main{max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}h1{color:#ffd45a;margin:4px 0;font-size:22px}input,textarea,button{font:inherit;box-sizing:border-box;width:100%;border-radius:12px;padding:12px;border:1px solid #d6a82a;background:#0e1a3c;color:#fff}button{font-weight:700}#liga{font-size:19px;padding:18px}#st,#st2{text-align:center;font-weight:700}h2{color:#ffd45a;font-size:18px;margin:16px 0 0}label{font-size:13px;color:#cbd}</style></head>
 <body><main><h1>👑 Painel do dono</h1>
 <div id="entrada"><label>Chave do GitHub (fica guardada só neste aparelho)</label><input id="tk" type="password" autocomplete="off"><button id="entra">Entrar</button></div>
 <div id="painel" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -11,6 +11,13 @@
 <label>Mensagem da tela de manutenção</label><textarea id="msg" rows="2" maxlength="200"></textarea>
 <label>Aviso para todos os jogadores (vazio = sem aviso)</label><textarea id="av" rows="2" maxlength="200"></textarea>
 <button id="salva">Salvar textos</button>
+<h2>🎨 Aparência e jogo</h2>
+<label>🎱 Foto da mesa (caçapas e tabelas nos mesmos lugares da original)</label><input type="file" id="f_mesa" accept="image/*"><button id="v_mesa">Voltar mesa original</button>
+<a href="mesa-original.jpg" target="_blank" style="color:#ffd45a">Ver / salvar a mesa original</a>
+<label>🖼️ Foto de fundo da tela inicial</label><input type="file" id="f_fundo" accept="image/*"><button id="v_fundo">Voltar fundo original</button>
+<label>🎵 Música do jogo (arquivo MP3, até 8 MB)</label><input type="file" id="f_musica" accept="audio/mpeg,.mp3"><button id="v_musica">Tirar minha música</button>
+<label>⏱️ Tempo da jogada, em segundos (10 a 120)</label><input type="number" id="tempo" min="10" max="120" inputmode="numeric"><button id="s_tempo">Salvar tempo</button>
+<div id="st2"></div>
 <button id="sai">Sair e apagar a chave deste aparelho</button></div>
 <div id="info" role="status"></div></main>
 <script>
@@ -27,5 +34,25 @@ $('entra').onclick=function(){tk=$('tk').value.trim();if(tk)le()};
 $('liga').onclick=function(){if(confirm(cfg.manutencao?'Liberar o jogo para todos?':'Colocar o jogo em manutenção para todos?'))grava(!cfg.manutencao)};
 $('salva').onclick=function(){grava(cfg.manutencao)};
 $('sai').onclick=function(){try{localStorage.removeItem('elsgh_gh')}catch(e){}location.reload()};
+var RAIZ=API.replace('manutencao.json',''),AJ={},NOME={mesa:'Mesa',fundo:'Fundo',musica:'Música'};
+function gh(n,o){o=o||{};o.cache='no-store';o.headers={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};return fetch(RAIZ+n,o).then(function(r){if(r.status===404&&!o.method)return null;if(!r.ok)throw r.status;return r.json()})}
+function b64t(t){return btoa(unescape(encodeURIComponent(t)))}
+function poe(n,c,sha){var b={message:'Painel: '+n,content:c};if(sha)b.sha=sha;return gh(n,{method:'PUT',body:JSON.stringify(b)})}
+function leAj(){return gh('ajustes.json').then(function(j){AJ=j?JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,''))))):{};$('tempo').value=AJ.tempo||50;return j?j.sha:null})}
+function trava(v){[].forEach.call(document.querySelectorAll('button,input[type=file]'),function(b){b.disabled=v})}
+function st2(t){$('st2').textContent=t}
+function muda(k,v,arq){trava(true);st2('Enviando… não saia desta tela.');
+var p=arq?gh('dono-'+arq.nome).then(function(j){return poe('dono-'+arq.nome,arq.b64,j&&j.sha)}):Promise.resolve();
+p.then(leAj).then(function(sha){AJ[k]=v;if(v===null)delete AJ[k];$('tempo').value=AJ.tempo||50;return poe('ajustes.json',b64t(JSON.stringify(AJ)),sha)}).then(function(){st2('✅ Salvo. O jogo muda em 1 a 3 minutos (feche e abra o jogo).')}).catch(function(e){st2(e===401?'Chave errada ou vencida.':e===403?'A chave não tem permissão de escrever.':e===409?'Ainda processando. Espere um pouco e tente de novo.':'Não deu certo (erro '+(e&&e.message||e)+'). Tente de novo.')}).then(function(){trava(false)})}
+function le64(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.split(',')[1])};r.onerror=no;r.readAsDataURL(blob)})}
+function foto(f,w,h){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var W=w,H=h,c=document.createElement('canvas');if(!h){var e=Math.min(1,w/Math.max(im.width,im.height));W=Math.round(im.width*e);H=Math.round(im.height*e)}c.width=W;c.height=H;var k=Math.max(W/im.width,H/im.height);c.getContext('2d').drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88).split(',')[1])};im.onerror=function(){no(new Error('foto inválida'))};im.src=u})}
+['mesa','fundo','musica'].forEach(function(k){
+$('v_'+k).onclick=function(){if(confirm(NOME[k]+': voltar ao original?'))muda(k,null)};
+$('f_'+k).onchange=function(){var i=this,f=i.files[0];if(!f)return;if(k==='musica'&&(f.size>8388608||!/\.mp3$/i.test(f.name))){st2('Escolha um MP3 de até 8 MB.');i.value='';return}
+if(!confirm(NOME[k]+': trocar para todos os jogadores?')){i.value='';return}
+var nome=k+(k==='musica'?'.mp3':'.jpg'),p=k==='musica'?le64(f):k==='mesa'?foto(f,2560,1179):foto(f,1600);st2('Preparando…');
+p.then(function(b){muda(k,'dono-'+nome+'?v='+Date.now(),{nome:nome,b64:b})},function(){st2('Não consegui abrir esse arquivo.')});i.value=''}});
+$('s_tempo').onclick=function(){var n=Math.round(+$('tempo').value);if(!(n>=10&&n<=120)){st2('Use um número de 10 a 120.');return}muda('tempo',n)};
+var mostra0=mostra,leu=false;mostra=function(){mostra0();if(!leu){leu=true;leAj().catch(function(){leu=false;st2('Não consegui ler os ajustes.')})}};
 if(tk)le();
 </script></body></html>
