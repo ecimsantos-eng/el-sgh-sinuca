@@ -35,7 +35,7 @@ function pede(acao){var u=Number($('bu').value),n=$('bn').value.trim(),h=u===876
 if(acao!=='lista'&&!n)return ver('Escreva o nome do jogador.');
 if(acao==='banir'&&!confirm('Banir '+n+(u===876000?' para sempre?':' por '+$('bt').value+' '+$('bu').options[$('bu').selectedIndex].text+'?')))return;
 ver('Aguarde…');fetch('https://elsgh-lake.elissonlagoadojiral.workers.dev/dono',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('bs').value,acao:acao,nome:n,horas:h})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j.erro;
-ver(acao==='banir'?n+' banido '+quando(j.ate):acao==='desbanir'?n+' liberado.':j.lista.map(function(x){return x.nome+': '+quando(x.ate)}).join('\n')||'Ninguém banido.')})}).catch(function(e){ver({senha:'Senha errada.',jogador:'Não achei esse jogador.',tempo:'Tempo inválido.','falta a senha':'Cadastre SENHA_DONO no Cloudflare (10 caracteres ou mais).'}[e]||'Não consegui. Tente de novo.')})}
+ver(acao==='banir'?n+' banido '+quando(j.ate):acao==='desbanir'?n+' liberado.':j.lista.map(function(x){return x.nome+': '+quando(x.ate)}).join('\n')||'Ninguém banido.')})}).catch(function(e){ver({senha:'Senha errada.',jogador:'Não achei esse jogador.',tempo:'Tempo inválido.','falta a senha':'Cadastre SENHA_DONO no Cloudflare (10 caracteres ou mais).'}[e]||'Não consegui. Motivo: '+((e&&e.message)||e||'sem resposta'))})}
 $('bb').onclick=function(){pede('banir')};$('bd').onclick=function(){pede('desbanir')};$('bl').onclick=function(){pede('lista')}})();
 </script>
 <script>
