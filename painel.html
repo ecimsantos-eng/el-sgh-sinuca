@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Painel EL SGH</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com;img-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com https://elsgh-lake.elissonlagoadojiral.workers.dev;img-src 'self' blob:">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>body{margin:0;background:#070d1f;color:#fff;font:16px system-ui;padding:16px}main{max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}h1{color:#ffd45a;margin:4px 0;font-size:22px}input,textarea,button{font:inherit;box-sizing:border-box;width:100%;border-radius:12px;padding:12px;border:1px solid #d6a82a;background:#0e1a3c;color:#fff}button{font-weight:700}#liga{font-size:19px;padding:18px}#st,#st2{text-align:center;font-weight:700}h2{color:#ffd45a;font-size:18px;margin:16px 0 0}label{font-size:13px;color:#cbd}</style></head>
 <body><main><h1>👑 Painel do dono</h1>
@@ -19,7 +19,25 @@
 <label>⏱️ Tempo da jogada, em segundos (10 a 120)</label><input type="number" id="tempo" min="10" max="120" inputmode="numeric"><button id="s_tempo">Salvar tempo</button>
 <div id="st2"></div>
 <button id="sai">Sair e apagar a chave deste aparelho</button></div>
+<h1>🚫 Banir trapaceiro</h1>
+<label>Sua senha de dono</label><input id="bs" type="password" autocomplete="off">
+<label>Nome do jogador</label><input id="bn" type="text" autocapitalize="none" autocorrect="off">
+<label>Por quanto tempo</label><input id="bt" type="number" min="1" inputmode="numeric" value="1">
+<select id="bu"><option value="1">horas</option><option value="24" selected>dias</option><option value="876000">para sempre</option></select>
+<button id="bb">Banir</button><button id="bd">Desbanir</button><button id="bl">Ver banidos</button>
+<div id="br" role="status" style="white-space:pre-line"></div>
 <div id="info" role="status"></div></main>
+<script>
+(function(){function $(i){return document.getElementById(i)}
+function ver(t){$('br').textContent=t}
+function quando(a){return a-Date.now()>3e11?'para sempre':'até '+new Date(a).toLocaleString('pt-BR')}
+function pede(acao){var u=Number($('bu').value),n=$('bn').value.trim(),h=u===876000?u:Number($('bt').value)*u;
+if(acao!=='lista'&&!n)return ver('Escreva o nome do jogador.');
+if(acao==='banir'&&!confirm('Banir '+n+(u===876000?' para sempre?':' por '+$('bt').value+' '+$('bu').options[$('bu').selectedIndex].text+'?')))return;
+ver('Aguarde…');fetch('https://elsgh-lake.elissonlagoadojiral.workers.dev/dono',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('bs').value,acao:acao,nome:n,horas:h})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j.erro;
+ver(acao==='banir'?n+' banido '+quando(j.ate):acao==='desbanir'?n+' liberado.':j.lista.map(function(x){return x.nome+': '+quando(x.ate)}).join('\n')||'Ninguém banido.')})}).catch(function(e){ver({senha:'Senha errada.',jogador:'Não achei esse jogador.',tempo:'Tempo inválido.','falta a senha':'Cadastre SENHA_DONO no Cloudflare (10 caracteres ou mais).'}[e]||'Não consegui. Tente de novo.')})}
+$('bb').onclick=function(){pede('banir')};$('bd').onclick=function(){pede('desbanir')};$('bl').onclick=function(){pede('lista')}})();
+</script>
 <script>
 var API='https://api.github.com/repos/ecimsantos-eng/el-sgh-sinuca/contents/manutencao.json',$=function(i){return document.getElementById(i)},tk='',cfg,sha;
 try{tk=localStorage.getItem('elsgh_gh')||''}catch(e){}

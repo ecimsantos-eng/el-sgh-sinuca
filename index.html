@@ -6282,4 +6282,9 @@ function le(){fetch('manutencao.json',{cache:'no-store'}).then(function(r){retur
 le();setInterval(le,60000);setInterval(mostra,3000);document.addEventListener('visibilitychange',function(){if(!document.hidden)le()});
 })();
 </script>
+<script>/* aviso de conta banida */
+(function(){var tela=null,vez=0,ult=null;function ve(){var k=contaKey;ult=k;var v=++vez;if(!k)return pinta(0);fetch('https://elsgh-lake.elissonlagoadojiral.workers.dev/banido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:k})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&v===vez)pinta(j.ate)}).catch(function(){})}
+function pinta(a){if(!a){if(tela){tela.remove();tela=null}return}if(!tela){tela=document.createElement('div');tela.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#070d1f;color:#fff;font:20px system-ui;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';document.body.appendChild(tela)}tela.textContent='🚫 Conta banida por trapaça '+(a-Date.now()>3e11?'para sempre.':'até '+new Date(a).toLocaleString('pt-BR')+'.')}
+setInterval(ve,30000);setInterval(function(){if(contaKey!==ult)ve()},2000)})();
+</script>
 </body></html>
