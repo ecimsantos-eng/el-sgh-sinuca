@@ -759,7 +759,7 @@ document.body.appendChild(v);v.querySelector('#msx').onclick=mesasArte;v.querySe
 v.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){entraMesa(+b.dataset.i)}})}
 async function entraMesa(i){var m=MESAS[i];if(!m||vitorias()<m[3]||P.moedas<m[1])return;var on_=srvOn();if(on_){var rs=await srvUm('mesa',{mesa:i});if(!rs)return}fechaMesas();P.moedas-=m[1];guarda();if(on_)srvSync();iaIni(m[4]);mesaAt=m;aviso('Mesa '+m[0]+': vença e leve '+m[2]+' moedas',3500)}
 (function(){var c=document.createElement('style');c.textContent='.card.cm{position:relative;background:linear-gradient(#b3263a,#4a0c18)!important;color:#fff!important}.card.cm::before{content:"💰🎱";position:absolute;top:16%;left:0;right:0;text-align:center;font-size:36px}';document.head.appendChild(c);
-setTimeout(function(){var b=document.querySelector('.card.cm');if(!b)return;var p=b.parentNode,d=getComputedStyle(p).display;if(d==='grid')p.style.setProperty('grid-template-columns','repeat(7,minmax(0,1fr))','important');else p.style.setProperty('flex-wrap','nowrap','important');[].forEach.call(p.querySelectorAll('.card'),function(k){k.style.setProperty('min-width','0','important');k.style.setProperty('flex','1 1 0','important')})},1500)})();
+setTimeout(function(){var b=null;if(!b)return;var p=b.parentNode,d=getComputedStyle(p).display;if(d==='grid')p.style.setProperty('grid-template-columns','repeat(7,minmax(0,1fr))','important');else p.style.setProperty('flex-wrap','nowrap','important');[].forEach.call(p.querySelectorAll('.card'),function(k){k.style.setProperty('min-width','0','important');k.style.setProperty('flex','1 1 0','important')})},1500)})();
 var PASSE_PRECO=5000,PASSE_PASSO=50;
 function passeDia(){var d=new Date();return Math.max(0,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,23))/864e5))}
 function passeAtual(){var k='c'+Math.floor(passeDia()/10);if(P.passe&&k==='c0'&&P.passe.m==='2026-12')P.passe.m=k;if(!P.passe||P.passe.m!==k)P.passe={m:k,pt:0,pr:0,g:[],p:[],vip:(P.passe&&P.passe.vip)||0};return P.passe}
@@ -5607,8 +5607,6 @@ html body #menu#menu .cards .card{width:100%!important;height:auto!important;max
 html body #menu#menu .cards .card>*,html body #menu#menu .cards .card::before,html body #menu#menu .cards .card::after{display:none!important}
 
 </style>
-<script>setTimeout(function(){var p=document.querySelector('#menu .cards');if(p)p.style.setProperty('grid-template-columns','repeat(7,minmax(0,1fr))','important')},1800);
-addEventListener('resize',function(){var p=document.querySelector('#menu .cards');if(p)p.style.setProperty('grid-template-columns','repeat(7,minmax(0,1fr))','important')})</script>
 
 
 <script>/* vento nas folhas das plantas do salão */
@@ -6399,4 +6397,27 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 @keyframes sghSobe{from{transform:translateY(14px) scale(.97)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.panel.on,.tela.on,.panel.on .panelbox{animation:none}}
 </style>
+<style id="sghMenu">
+/* menu: barras menores e fileira de modos que desliza para o lado */
+html body #menu#menu#menu .topb{zoom:.68}
+html body #menu#menu#menu .bot{zoom:.8}
+html body #menu#menu#menu .cards{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:14px!important;overflow-x:auto!important;overflow-y:hidden!important;touch-action:none;scrollbar-width:none;padding:0 14px}
+html body #menu#menu#menu .cards::-webkit-scrollbar{display:none}
+html body #menu#menu#menu .cards .card{flex:0 0 15%!important;width:15%!important;height:auto!important;min-height:0!important;max-height:100%;aspect-ratio:3/4;margin:0!important;align-self:center!important;background-size:100% 100%!important;border-radius:12px}
+/* cartão do perfil com metade do comprimento */
+html body #menu#menu .topb .prof{flex:0 0 22.5%!important;max-width:22.5%!important;min-width:0!important}
+html body #menu#menu .topb .prof{gap:6px!important;padding-left:4px!important;padding-right:4px!important}
+html body #menu#menu .topb .prof .av,html body #menu#menu .topb .prof .nv{zoom:.7;flex-shrink:0!important}
+html body #menu#menu .topb .prof .pinfo{min-width:0!important;flex:1 1 0!important}
+html body #menu#menu .topb .prof .pinfo *{font-size:min(1em,15px)}
+</style>
+<script>
+/* arrastar a fileira do menu, também quando a tela está girada (celular em pé) */
+(function(){var f=document.querySelector('#menu .cards');if(!f)return;var p=null,andou=0;
+function pos(e){var r=f.getBoundingClientRect();return r.height>r.width?e.clientY:e.clientX}
+f.addEventListener('pointerdown',function(e){p=pos(e);andou=0});
+window.addEventListener('pointermove',function(e){if(p===null)return;var n=pos(e);andou+=Math.abs(n-p);f.scrollLeft-=n-p;p=n});
+['pointerup','pointercancel'].forEach(function(t){window.addEventListener(t,function(){p=null})});
+f.addEventListener('click',function(e){if(andou>10){e.stopPropagation();e.preventDefault()}andou=0},true)})();
+</script>
 </body></html>
