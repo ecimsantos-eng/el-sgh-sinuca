@@ -6611,4 +6611,11 @@ html body #menu#menu#menu .mref-wrap .hs-extra[onclick^="jogarIA"]{left:63%!impo
 html body #menu#menu#menu .mref-wrap .hs-extra[onclick^="jogarLocal"]{left:66.9%!important;top:24%!important}
 html body #menu#menu#menu .mref-wrap .hs-extra[onclick^="partidaRapida"]{left:70.8%!important;top:24%!important}
 </style>
+<style id="menu-limpo">@media (orientation:portrait){html body #menu#menu#menu{--fim:0px!important}}
+html body #menu#menu#menu .mref-wrap .hs-extra:not([onclick^="abreConfig"]){display:none!important}
+html body #menu#menu#menu .mref-wrap .hs-extra[onclick^="abreConfig"]{left:34.8%!important;top:15%!important;width:4.2%!important;height:9%!important;font-size:15px!important}</style>
+<script>(function(){var m=window.sghMini;if(!m)return;window.sghMini=function(){m.apply(this,arguments);var p=document.getElementById('painel'),b=p&&(p.querySelector('.panelbox')||p);if(!b||document.getElementById('miniExtra'))return;var d=document.createElement('div');d.id='miniExtra';d.style.textAlign='center';[['🤖 Contra o PC','jogarIA'],['👥 Local','jogarLocal']].forEach(function(x){var e=document.createElement('button');e.textContent=x[0];e.onclick=function(){fechaPainel();window[x[1]]()};d.appendChild(e);d.appendChild(document.createTextNode(' '))});b.appendChild(d)}})();</script>
+<style id="sem-bordas">html body #menu#menu#menu#menu{--ini:0px!important;--fim:0px!important;padding:0!important}
+html body #menu#menu#menu#menu .mref-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
+html body #mesas#mesas>div:nth-child(2){left:0!important}</style>
 </body></html>
